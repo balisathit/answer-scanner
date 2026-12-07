@@ -356,17 +356,20 @@ function viewList() {
 // ---------- รูปคะแนน (แนวตั้ง) : ดูตัวอย่าง / บันทึกลงเครื่อง / แชร์ ----------
 const num = v => Number.isInteger(v) ? String(v) : fmt(v);
 const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const fname = () => `คะแนน_${(S.subject || 'ข้อสอบ').replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'ข้อสอบ'}.png`;
+const fname = () => `คะแนน_${(S.subject || 'ข้อสอบ').replace(/[^\p{L}\p{M}\p{N} _.-]/gu, '').trim() || 'ข้อสอบ'}.jpg`;
 async function imageSheet(L, avg) {
-  const blob = await scoreImage(L, avg), url = URL.createObjectURL(blob), file = new File([blob], fname(), { type: 'image/png' });
+  const blob = await scoreImage(L, avg), url = URL.createObjectURL(blob), file = new File([blob], fname(), { type: 'image/jpeg' });
   const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
   modal(`<div class="bar"><h2 style="margin:0">รูปคะแนน</h2><button class="btn sm" data-close>ปิด</button></div>
     <img src="${url}" alt="รูปคะแนน" style="display:block;max-width:100%;max-height:58vh;margin:12px auto;border:2px solid var(--ink);border-radius:14px">
-    <div class="foot two" style="padding:0"><button class="btn pri" id="iSave">⬇️ บันทึกลงเครื่อง</button><button class="btn acc" id="iShare">📤 แชร์</button></div>
-    <p class="muted small" style="margin:10px 0 0">${isIOS ? 'iPhone: กด "บันทึกลงเครื่อง" แล้วเลือก <b>บันทึกภาพ</b> รูปจะเข้าแอปรูปภาพ · หรือกดค้างที่รูป → <b>บันทึกลงในรูปภาพ</b>' : 'Android: รูปจะอยู่ในแกลเลอรี (โฟลเดอร์ Download) · หรือกดค้างที่รูป → <b>ดาวน์โหลดรูปภาพ</b>'}</p>`);
+    ${isIOS && canShare
+      ? `<button class="btn pri wide" id="iShare">💾 บันทึก / แชร์รูป</button>
+         <p class="muted small" style="margin:10px 0 0">เลือก <b>บันทึกภาพ</b> เพื่อเก็บลงแกลเลอรี หรือเลือก <b>LINE</b> เพื่อส่ง · หรือกดค้างที่รูป → <b>บันทึกลงในรูปภาพ</b></p>`
+      : `<div class="foot two" style="padding:0"><button class="btn pri" id="iSave">⬇️ บันทึกลงเครื่อง</button><button class="btn acc" id="iShare">📤 แชร์</button></div>
+         <p class="muted small" style="margin:10px 0 0">"บันทึกลงเครื่อง" รูปจะเข้าแกลเลอรีทันที (โฟลเดอร์ Download) · "แชร์" ส่งเข้า LINE หรือแอปอื่น</p>`}`);
   const download = () => { const a = document.createElement('a'); a.href = url; a.download = fname(); document.body.append(a); a.click(); a.remove(); toast('บันทึกรูปแล้ว ดูได้ในแกลเลอรี'); };
   const share = async () => { try { await navigator.share({ files: [file], title: 'ผลคะแนน' }); } catch (e) {} };
-  $('#iSave').onclick = () => (isIOS && canShare) ? share() : download();
+  if ($('#iSave')) $('#iSave').onclick = download;
   $('#iShare').onclick = () => canShare ? share() : (download(), toast('เครื่องนี้แชร์ตรงไม่ได้ บันทึกรูปให้แล้ว ส่งจากแกลเลอรีได้'));
 }
 
@@ -415,7 +418,7 @@ async function scoreImage(L, avg) {
       if (two && k === 0) { x.fillStyle = '#eadde3'; x.fillRect(P + colW - 1, tableTop + 6, 2, 84 + per * RH + 8); }
     }
     x.fillStyle = '#6f6268'; F(400, 26, 'Plex'); T('ระบบสแกนข้อสอบ · พัฒนาระบบโดย กลุ่มงานบริหารวิชาการ', W / 2, H - 60, 'c');
-    return await new Promise(ok => c.toBlob(ok, 'image/png'));
+    return await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.9));
   } finally { busy(); }
 }
 
