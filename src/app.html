@@ -4,85 +4,93 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#b01e63">
+<link rel="preload" href="fonts/mitr-thai-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ibm-plex-sans-thai-looped-thai-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="logo.png">
 <link rel="apple-touch-icon" href="logo.png">
 <title>ระบบสแกนข้อสอบ · โรงเรียนบาลีสาธิตศึกษา มจร วข.เชียงใหม่</title>
 <style>
-/* โทนสี 60-30-10: 60% ขาวอมชมพู (พื้น/การ์ด) · 30% ชมพูเข้มจากโลโก้ (หัว ปุ่มหลัก) · 10% ทอง (ปุ่มสแกน จุดเน้น) · ใช้ฟอนต์ในเครื่อง */
+@font-face{font-family:Mitr;font-weight:500;font-display:swap;src:url(fonts/mitr-thai-500-normal.woff2) format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:Mitr;font-weight:500;font-display:swap;src:url(fonts/mitr-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+@font-face{font-family:Plex;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-thai-looped-thai-400-normal.woff2) format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:Plex;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-thai-looped-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+@font-face{font-family:Plex;font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-thai-looped-thai-600-normal.woff2) format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:Plex;font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-thai-looped-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+/* ฟอนต์และกรอบแบบห้องเรียนออนไลน์ (Mitr หัวข้อ/ตัวเลข, IBM Plex Sans Thai Looped เนื้อหา, ฝังในเว็บเอง) · โทนสี 60-30-10: 60% ขาวอมชมพู (พื้น/การ์ด) · 30% ชมพูเข้มจากโลโก้ (หัว ปุ่มหลัก) · 10% ทอง (ปุ่มสแกน จุดเน้น) · ใช้ฟอนต์ในเครื่อง */
 :root{color-scheme:light;--bg:#faf6f8;--paper:#fff;--ink:#2a1f25;--mute:#6f6268;--line:#eadde3;--soft:#f6eef2;
 --p:#b01e63;--p2:#8e1650;--pt:#fbe7ef;--gold:#e3a72f;--goldt:#fff4dc;--green:#2e9b5f;--greent:#e3f5ea;--red:#d64545;--redt:#fde8e8;--yel:#fff1c7;
---r:16px;--sh:0 1px 2px rgba(60,20,40,.06),0 4px 14px rgba(60,20,40,.06)}
+--bw:2.5px;--r:22px;--sh:0 4px 0 var(--ink)}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans Thai","Sarabun","Leelawadee UI","Thonburi",system-ui,sans-serif;background:var(--bg);-webkit-tap-highlight-color:transparent}
-h1,h2,h3,.big{font-weight:700;line-height:1.25;margin:0}h1{font-size:clamp(19px,5vw,24px)}h2{font-size:18px}
+body{margin:0;color:var(--ink);font:16px/1.55 Plex,"Noto Sans Thai","Leelawadee UI",system-ui,sans-serif;background:var(--bg);-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.big{font-family:Mitr,Plex,sans-serif;font-weight:500;line-height:1.25;margin:0}h1{font-size:clamp(19px,5vw,24px)}h2{font-size:18px}
 .top{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;padding:14px max(4vw,16px) 16px;padding-top:calc(14px + env(safe-area-inset-top))}
 .top .in{display:flex;align-items:center;gap:12px;max-width:900px;margin:0 auto}
-.top img{flex:none;width:56px;height:56px;border-radius:50%;background:#fff;padding:2px;box-shadow:0 0 0 2px var(--gold)}
+.top img{flex:none;width:56px;height:56px;border-radius:50%;background:#fff;padding:2px;box-shadow:0 0 0 2.5px var(--gold)}
 .hello{font-size:13px;opacity:.9}.top h1{margin:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;max-width:900px;margin:10px auto 0}
 .chip{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;border-radius:99px;padding:3px 11px;background:var(--soft);color:var(--ink)}
-.top .chip{background:rgba(255,255,255,.16);color:#fff}.top .chip.gold{background:var(--gold);color:#3a2600}
+.top .chip{background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255,255,255,.5)}.top .chip.gold{background:var(--gold);color:#3a2600}
 .chip.yellow{background:var(--yel);color:#7a5200}
 main{max-width:900px;margin:0 auto;padding:16px max(4vw,14px) 120px}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:var(--sh)}
+.card{background:var(--paper);border:var(--bw) solid var(--ink);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:var(--sh)}
 .card h2{margin-bottom:10px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.row>*{flex:1 1 140px}
 label.f{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-bottom:4px}
-input,textarea{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;width:100%;min-height:48px}
+input,textarea{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:14px;padding:9px 12px;width:100%;min-height:48px}
 input:focus,textarea:focus{border-color:var(--p);outline:3px solid var(--pt)}
 textarea{min-height:80px;resize:vertical;font-family:ui-monospace,monospace;letter-spacing:1px}
-.btn{font:inherit;font-weight:600;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:9px 16px;min-height:48px;cursor:pointer;white-space:nowrap;transition:filter .1s,transform .06s}
-.btn:active{transform:translateY(1px);filter:brightness(.95)}
-.btn.pri{background:var(--p);border-color:var(--p);color:#fff}.btn.acc{background:var(--goldt);border-color:var(--gold);color:#5a3d00}
-.btn.sm{min-height:38px;padding:4px 12px;font-size:14px;border-radius:10px}
+.btn{font:inherit;font-weight:600;border:var(--bw) solid var(--ink);background:#fff;color:var(--ink);border-radius:16px;padding:9px 16px;min-height:48px;cursor:pointer;white-space:nowrap;box-shadow:0 3px 0 var(--ink);transition:transform .06s,box-shadow .06s}
+.btn:active{transform:translateY(3px);box-shadow:0 0 0 var(--ink)}
+.btn.pri{background:var(--p);color:#fff}.btn.acc{background:var(--gold);color:#3a2600}
+.btn.sm{min-height:38px;padding:4px 12px;font-size:14px;border-radius:12px;border-width:2px;box-shadow:0 2px 0 var(--ink)}
 .btn.wide{width:100%}.btn:disabled{opacity:.45;cursor:default}
 .muted{color:var(--mute)}.small{font-size:14px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-.seg{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:var(--soft)}
+.seg{display:inline-flex;gap:4px;padding:4px;border:var(--bw) solid var(--ink);border-radius:18px;background:var(--soft)}
 .seg button{border:0;background:none;color:var(--mute);font:inherit;font-weight:600;padding:6px 14px;min-height:40px;border-radius:10px;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--p);color:#fff}
 /* hero */
-.hero{background:var(--paper);border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh);margin:0 0 14px;overflow:hidden}
-.hero .in{padding:16px 18px 14px;border-top:4px solid var(--p)}.hero .lbl{color:var(--p);font-weight:700;font-size:14px}
-.big{font-size:clamp(42px,12vw,58px);letter-spacing:-1px;margin:4px 0 2px;color:var(--ink)}.big small{font-size:.38em;color:var(--mute);letter-spacing:0;font-weight:600}
-.hero .foot{background:var(--pt);padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.hero{background:var(--paper);border:var(--bw) solid var(--ink);border-radius:26px;box-shadow:var(--sh);margin:0 0 14px;overflow:hidden}
+.hero .in{padding:16px 18px 14px}.hero .lbl{color:var(--p);font-weight:700;font-size:14px}
+.big{font-size:clamp(42px,12vw,58px);letter-spacing:-1px;margin:4px 0 2px;color:var(--ink)}.big small{font-family:Plex,sans-serif}.big small{font-size:.38em;color:var(--mute);letter-spacing:0;font-weight:600}
+.hero .foot{border-top:var(--bw) solid var(--ink);background:var(--pt);padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 .hero .foot.green{background:var(--greent);color:#1d6b40}.hero .foot.yellow{background:var(--yel);color:#6b4800}
 /* answer key */
 .keygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 16px;margin-top:12px}
 .krow{display:flex;align-items:center;gap:4px}.krow b{width:30px;text-align:right;margin-right:4px;font-size:14px}
 .krow.miss b{color:var(--red)}
-.opt{width:34px;height:34px;padding:0;border-radius:50%;border:1.5px solid #cdbfc6;background:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:var(--mute)}
-.opt.on{background:var(--p);border-color:var(--p);color:#fff}
+.opt{width:34px;height:34px;padding:0;border-radius:50%;border:2px solid var(--ink);background:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink)}
+.opt.on{background:var(--p);color:#fff}
 details{margin-top:12px}summary{cursor:pointer;font-weight:600;color:var(--p)}
 .flags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{border-bottom:1px solid var(--soft);padding:9px 8px;text-align:left;vertical-align:middle}
+th,td{border-bottom:1.5px dashed var(--line);padding:9px 8px;text-align:left;vertical-align:middle}
 th{font-weight:600;font-size:13px;color:var(--mute)}.num{text-align:right}
 .empty{padding:22px 10px;text-align:center;color:var(--mute)}
-.note{border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px;font-weight:600}
+.note{border-radius:14px;padding:10px 12px;margin-bottom:12px;font-size:14px;font-weight:600;border:2px solid var(--ink)}
 .note.warn{background:var(--yel);color:#6b4800}
 /* bottom nav */
-.bnav{position:fixed;left:0;right:0;bottom:0;z-index:15;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(60,20,40,.06);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:15;background:#fff;border-top:var(--bw) solid var(--ink);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 .bnav button{border:0;background:none;color:var(--mute);font:inherit;font-size:12px;font-weight:600;display:grid;justify-items:center;gap:2px;padding:4px 0;min-height:54px;cursor:pointer}
 .bnav svg{width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.bnav button[aria-current=true]{color:var(--p)}
+.bnav button[aria-current=true]{color:var(--ink)}.bnav button[aria-current=true] span{background:var(--pt);border-radius:99px;padding:0 8px;color:var(--p)}
 .bnav .fab{position:relative;top:-14px;min-height:0}
-.bnav .fab i{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:var(--gold);color:#3a2600;font-style:normal;box-shadow:0 4px 12px rgba(227,167,47,.45);border:4px solid #fff}
+.bnav .fab i{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:var(--gold);color:#3a2600;font-style:normal;box-shadow:0 4px 0 var(--ink);border:var(--bw) solid var(--ink)}
 .bnav .fab i svg{width:30px;height:30px}.bnav .fab span{margin-top:2px}
-.bnav .fab[aria-current=true] span{color:var(--p)}
+
 footer{text-align:center;color:var(--mute);font-size:13px;padding:6px 16px 0;max-width:900px;margin:0 auto}
-footer b{color:var(--p)}
+footer b{color:var(--p)}.top h1{font-weight:500}
 /* overlays */
 .modal{position:fixed;inset:0;background:rgba(42,31,37,.5);z-index:30;display:grid;place-items:end center}
-.modal .sheet{background:#fff;border-radius:20px 20px 0 0;width:min(900px,100%);max-height:94vh;overflow:auto;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
-.cwrap{overflow:auto;border:1px solid var(--line);border-radius:12px;margin:10px 0;background:#fff}
+.modal .sheet{background:#fff;border:var(--bw) solid var(--ink);border-bottom:0;border-radius:26px 26px 0 0;width:min(900px,100%);max-height:94vh;overflow:auto;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
+.cwrap{overflow:auto;border:2px solid var(--ink);border-radius:14px;margin:10px 0;background:#fff}
 .cwrap canvas{display:block;width:100%;height:auto;touch-action:manipulation}.cwrap.zoom canvas{width:230%}
 .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);opacity:0;visibility:hidden;background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;z-index:40;transition:.18s;max-width:92vw;font-weight:600}
 .toast.on{transform:translateX(-50%);opacity:1;visibility:visible}
 .busy{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(250,246,248,.9)}
-.busy-card{background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:22px 28px;text-align:center}
+.busy-card{background:#fff;border:var(--bw) solid var(--ink);border-radius:var(--r);box-shadow:var(--sh);padding:22px 28px;text-align:center}
 .spin{width:38px;height:38px;margin:0 auto 10px;border:4px solid var(--pt);border-top-color:var(--p);border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 /* camera */
@@ -95,7 +103,7 @@ footer b{color:var(--p)}
 .cam .shut{width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:var(--gold);cursor:pointer;flex:none}
 .cam .seg{background:#222}.cam .seg button{color:#ccc}
 .cam .x{background:none;border:1.5px solid #fff;color:#fff;border-radius:12px;font:inherit;font-weight:600;padding:8px 14px;cursor:pointer}
-@media(min-width:900px){.bnav{max-width:900px;margin:0 auto;border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0}}
+@media(min-width:900px){.bnav{max-width:900px;margin:0 auto;border:var(--bw) solid var(--ink);border-bottom:0;border-radius:22px 22px 0 0}}
 </style>
 </head>
 <body>
@@ -141,9 +149,10 @@ const OPT = ['A', 'B', 'C', 'D', 'E'];
 const MASCOT = '';
 
 // ---------- state (อยู่ในหน้านี้เท่านั้น ไม่บันทึกที่ใด) ----------
-const S = { view: 'key', subject: '', nQ: 40, full: 20, key: new Array(100).fill(null), cur: null, list: [], camMode: 'half' };
+const S = { view: 'key', subject: '', nQ: 0, full: 0, key: new Array(100).fill(null), cur: null, list: [], camMode: 'half' };
 const fmt = v => (Math.round(v * 100) / 100).toFixed(2);
 const keyMissing = () => { const m = []; for (let q = 0; q < S.nQ; q++) if (S.key[q] === null) m.push(q + 1); return m; };
+const ready = () => S.nQ > 0 && S.full > 0 && !keyMissing().length;
 
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600); }
 function busy(msg) {
@@ -157,10 +166,11 @@ $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.ta
 
 function chips() {
   $('#chips').innerHTML = (S.subject ? `<span class="chip gold">${esc(S.subject)}</span>` : '') +
-    `<span class="chip">${S.nQ} ข้อ · เต็ม ${fmt(S.full)}</span>` +
+    (S.nQ && S.full ? `<span class="chip">${S.nQ} ข้อ · เต็ม ${fmt(S.full)}</span>` : '<span class="chip">ยังไม่ตั้งค่าข้อสอบ</span>') +
     (S.list.length ? `<span class="chip">ตรวจแล้ว ${S.list.length} คน</span>` : '');
 }
 function go(v) {
+  if (v !== 'scan') stopCam();
   S.view = v;
   document.querySelectorAll('#bnav button').forEach(b => b.setAttribute('aria-current', b.dataset.v === v));
   chips(); ({ key: viewKey, scan: viewScan, list: viewList })[v]();
@@ -173,12 +183,12 @@ function viewKey() {
   const miss = keyMissing();
   $('#main').innerHTML = `
   <div class="hero">${MASCOT}<div class="in"><div class="lbl">ขั้นที่ 1 · ตั้งค่าข้อสอบ</div>
-    <div class="big">${S.nQ}<small> ข้อ · คะแนนเต็ม ${fmt(S.full)}</small></div></div>
-    <div class="foot ${miss.length ? '' : 'green'}" id="kFoot"></div></div>
+    <div class="big">${S.nQ || '–'}<small> ข้อ · คะแนนเต็ม ${S.full ? fmt(S.full) : '–'}</small></div></div>
+    <div class="foot" id="kFoot"></div></div>
   <div class="card"><div class="row">
     <div style="flex-basis:100%"><label class="f" for="iSub">ชื่อวิชา (ไม่บังคับ)</label><input id="iSub" value="${esc(S.subject)}" placeholder="เช่น ภาษาอังกฤษ ม.3"></div>
-    <div><label class="f" for="iN">จำนวนข้อ (1–100)</label><input id="iN" type="number" inputmode="numeric" min="1" max="100" value="${S.nQ}"></div>
-    <div><label class="f" for="iF">คะแนนเต็ม</label><input id="iF" type="number" inputmode="decimal" min="0.01" step="any" value="${S.full}"></div>
+    <div><label class="f" for="iN">จำนวนข้อ (1–100)</label><input id="iN" type="number" inputmode="numeric" min="1" max="100" value="${S.nQ || ''}" placeholder="0"></div>
+    <div><label class="f" for="iF">คะแนนเต็ม</label><input id="iF" type="number" inputmode="decimal" min="0.01" step="any" value="${S.full || ''}" placeholder="0"></div>
   </div></div>
   <div class="card"><div class="bar"><h2 style="margin:0">เฉลย</h2>
     <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm acc" id="kScan">📷 สแกนกระดาษเฉลย</button><button class="btn sm" id="kClr">ล้าง</button></span></div>
@@ -191,8 +201,8 @@ function viewKey() {
   <button class="btn pri wide" id="kGo">ไปหน้าสแกน →</button>`;
   drawKey();
   $('#iSub').oninput = e => { S.subject = e.target.value.trim(); chips(); };
-  $('#iN').onchange = e => { S.nQ = Math.max(1, Math.min(100, parseInt(e.target.value) || 1)); S.cur = null; viewKey(); chips(); };
-  $('#iF').onchange = e => { S.full = Math.max(0.01, parseFloat(e.target.value) || 1); viewKey(); chips(); };
+  $('#iN').onchange = e => { S.nQ = Math.max(0, Math.min(100, parseInt(e.target.value) || 0)); S.cur = null; viewKey(); chips(); };
+  $('#iF').onchange = e => { const v = parseFloat(e.target.value); S.full = v > 0 ? v : 0; viewKey(); chips(); };
   $('#kClr').onclick = () => { if (confirm('ล้างเฉลยทั้งหมด?')) { S.key.fill(null); drawKey(); } };
   $('#kApply').onclick = () => {
     const s = $('#kTxt').value.toUpperCase().replace(/[^A-E1-5]/g, '');
@@ -201,8 +211,9 @@ function viewKey() {
     if (s.length !== S.nQ) { S.nQ = Math.min(100, s.length); toast(`ตั้งจำนวนข้อเป็น ${S.nQ} ตามเฉลยที่พิมพ์`); }
     viewKey();
   };
-  $('#kScan').onclick = () => pickPhoto('key');
+  $('#kScan').onclick = () => S.nQ ? pickPhoto('key') : toast('กรอกจำนวนข้อก่อน');
   $('#kGo').onclick = () => go('scan');
+  if (!S.nQ) $('#kGrid').innerHTML = '<div class="empty" style="grid-column:1/-1">กรอกจำนวนข้อก่อน แล้วตารางเฉลยจะขึ้นที่นี่</div>';
   $('#kGrid').onclick = e => {
     const b = e.target.closest('.opt'); if (!b) return;
     const q = +b.dataset.q, o = +b.dataset.o; S.key[q] = S.key[q] === o ? null : o; drawKey();
@@ -214,16 +225,16 @@ function drawKey() {
     OPT.map((o, i) => `<button class="opt${S.key[q] === i ? ' on' : ''}" data-q="${q}" data-o="${i}" aria-label="ข้อ ${q + 1} ${o}">${o}</button>`).join('') + '</div>';
   $('#kGrid').innerHTML = h;
   const miss = keyMissing(), f = $('#kFoot');
-  f.className = 'foot ' + (miss.length ? '' : 'green');
-  f.innerHTML = miss.length ? `<b>ยังไม่ใส่เฉลย ${miss.length} ข้อ</b><span class="small">${miss.slice(0, 12).join(', ')}${miss.length > 12 ? ' …' : ''}</span>` : '<b>✓ ใส่เฉลยครบแล้ว พร้อมสแกน</b>';
+  f.className = 'foot ' + (ready() ? 'green' : '');
+  f.innerHTML = !S.nQ || !S.full ? '<b>กรอกจำนวนข้อและคะแนนเต็มก่อน</b>' : miss.length ? `<b>ยังไม่ใส่เฉลย ${miss.length} ข้อ</b><span class="small">${miss.slice(0, 12).join(', ')}${miss.length > 12 ? ' …' : ''}</span>` : '<b>✓ ใส่เฉลยครบแล้ว พร้อมสแกน</b>';
 }
 
 // =============== หน้า 2: สแกน ===============
 function viewScan() {
   const miss = keyMissing();
-  if (miss.length) {
-    $('#main').innerHTML = `<div class="hero">${MASCOT}<div class="in"><div class="lbl">ขั้นที่ 2 · สแกน</div><h2 style="margin-top:6px">ใส่เฉลยให้ครบก่อนนะ</h2>
-      <p class="muted">ยังขาดเฉลยอีก ${miss.length} ข้อ</p><button class="btn acc" id="toKey">ไปหน้าเฉลย</button></div></div>`;
+  if (!ready()) {
+    $('#main').innerHTML = `<div class="hero">${MASCOT}<div class="in"><div class="lbl">ขั้นที่ 2 · สแกน</div><h2 style="margin-top:6px">ตั้งค่าข้อสอบและเฉลยให้ครบก่อน</h2>
+      <p class="muted">${!S.nQ || !S.full ? 'ยังไม่ได้กรอกจำนวนข้อหรือคะแนนเต็ม' : 'ยังขาดเฉลยอีก ' + miss.length + ' ข้อ'}</p><button class="btn acc" id="toKey">ไปหน้าเฉลย</button></div></div>`;
     $('#toKey').onclick = () => go('key'); return;
   }
   if (S.cur) return viewResult();
@@ -236,7 +247,11 @@ function viewScan() {
   <div class="card"><h2>ถ่ายให้แม่น</h2><ul class="small" style="margin:0;padding-left:20px">
     <li>วางกระดาษบนพื้นเรียบ กลับหัวหรือเอียงได้ ระบบหมุนให้เอง</li>
     <li>เลี่ยงไฟส่องตรงจนเป็นวงขาวสะท้อน</li>
-    <li>ถือมือให้นิ่ง รอกล้องโฟกัสก่อนกด</li></ul></div>`;
+    <li>ถือมือให้นิ่ง รอกล้องโฟกัสก่อนกด</li></ul>
+    <details><summary>ระบบถามอนุญาตใช้กล้องบ่อย?</summary><ul class="small" style="margin:6px 0 0;padding-left:20px">
+    <li><b>iPhone (Safari):</b> แตะ <b>aA</b> ที่แถบที่อยู่ → <b>การตั้งค่าเว็บไซต์</b> → <b>กล้อง</b> → <b>อนุญาต</b></li>
+    <li><b>Android (Chrome):</b> แตะไอคอนหน้าแถบที่อยู่ → <b>สิทธิ์</b> → <b>กล้อง</b> → <b>อนุญาต</b></li>
+    <li>ระหว่างสแกนต่อเนื่อง ระบบเปิดกล้องค้างไว้ จะถามแค่ครั้งแรก และปิดกล้องเองเมื่อไม่ได้ใช้ 1 นาที</li></ul></details></div>`;
   $('#sCam').onclick = () => openCamera('sheet');
   $('#sPick').onclick = () => pickPhoto('sheet');
 }
@@ -317,28 +332,75 @@ function viewList() {
   $('#main').innerHTML = `
   <div class="hero">${MASCOT}<div class="in"><div class="lbl">ขั้นที่ 3 · รายการคะแนน${S.subject ? ' · ' + esc(S.subject) : ''}</div>
     <div class="big">${n}<small> คน${n ? ' · เฉลี่ย ' + fmt(avg) : ''}</small></div></div>
-    <div class="foot"><button class="btn pri" id="lCopy" ${n ? '' : 'disabled'}>📋 คัดลอกไปวาง Excel</button><button class="btn" id="lCsv" ${n ? '' : 'disabled'}>⬇️ CSV</button></div></div>
+    <div class="foot" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><button class="btn pri" id="lImg" ${n ? '' : 'disabled'}>🖼️ บันทึกเป็นรูป</button><button class="btn acc" id="lShare" ${n ? '' : 'disabled'}>📤 แชร์</button><button class="btn" id="lCopy" ${n ? '' : 'disabled'}>📋 คัดลอก</button></div></div>
   <div class="card">${n ? `<table><thead><tr><th>เลขที่นั่งสอบ</th><th class="num">ถูก</th><th class="num">คะแนน</th><th></th></tr></thead><tbody>
     ${L.map(r => `<tr><td>${esc(r.seat)}</td><td class="num">${r.correct}/${r.n}</td><td class="num"><b>${fmt(r.score)}</b></td><td class="num"><button class="btn sm" data-del="${esc(r.seat)}">ลบ</button></td></tr>`).join('')}
     </tbody></table>` : '<div class="empty">ยังไม่มีรายการ ไปหน้าสแกนเพื่อเริ่มตรวจ</div>'}</div>
-  <p class="muted small">ข้อมูลอยู่ในหน้านี้เท่านั้น ปิดหรือรีเฟรชแล้วจะหาย ให้คัดลอกไปเก็บก่อน</p>
+  <p class="muted small">ข้อมูลอยู่ในหน้านี้เท่านั้น ปิดหรือรีเฟรชแล้วจะหาย ให้บันทึกเป็นรูปหรือคัดลอกไปเก็บก่อน</p>
   ${n ? '<button class="btn wide" id="lClr">ล้างรายการทั้งหมด</button>' : ''}`;
   if (!n) return;
-  const table = sep => [['เลขที่นั่งสอบ', 'ถูก (ข้อ)', 'จำนวนข้อ', `คะแนน (เต็ม ${fmt(S.full)})`], ...L.map(r => [r.seat, r.correct, r.n, fmt(r.score)])].map(r => r.join(sep)).join('\n');
   $('#lCopy').onclick = async () => {
-    const t = table('\t');
+    const t = [['เลขที่นั่งสอบ', 'ถูก (ข้อ)', 'จำนวนข้อ', `คะแนน (เต็ม ${fmt(S.full)})`], ...L.map(r => [r.seat, r.correct, r.n, fmt(r.score)])].map(r => r.join('\t')).join('\n');
     try { await navigator.clipboard.writeText(t); } catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); }
-    toast('คัดลอกแล้ว เปิด Excel แล้วกดวาง');
+    toast('คัดลอกแล้ว นำไปวางใน Excel/Sheets/LINE ได้');
   };
-  $('#lCsv').onclick = () => {
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + table(',')], { type: 'text/csv' }));
-    a.download = `คะแนน_${(S.subject || 'ข้อสอบ').replace(/[^\p{L}\p{N} _-]/gu, '')}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  const fname = () => `คะแนน_${(S.subject || 'ข้อสอบ').replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'ข้อสอบ'}.png`;
+  $('#lImg').onclick = async () => {
+    const blob = await scoreImage(L, avg);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname(); a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('บันทึกรูปแล้ว');
+  };
+  $('#lShare').onclick = async () => {
+    const blob = await scoreImage(L, avg), file = new File([blob], fname(), { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'ผลคะแนน' }); } catch (e) {} }
+    else { $('#lImg').click(); toast('เครื่องนี้แชร์ตรงไม่ได้ จึงบันทึกรูปให้แทน'); }
   };
   $('#lClr').onclick = () => { if (confirm('ล้างรายการคะแนนทั้งหมด?')) { S.list = []; viewList(); chips(); } };
   $('#main').querySelector('table').onclick = e => {
     const b = e.target.closest('[data-del]'); if (!b) return;
     if (confirm(`ลบเลขที่นั่งสอบ ${b.dataset.del}?`)) { S.list = S.list.filter(r => r.seat !== b.dataset.del); viewList(); chips(); }
   };
+}
+
+// สร้างรูปตารางคะแนน (PNG) สำหรับบันทึก/แชร์บนมือถือ
+let logoImg = null;
+async function scoreImage(L, avg) {
+  busy('กำลังสร้างรูป…');
+  try {
+    if (!logoImg) logoImg = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = 'logo.png'; });
+    try { await Promise.all(['500 20px Mitr', '400 20px Plex', '600 20px Plex'].map(f => document.fonts.load(f, 'กขค123'))); } catch (e) {}
+    const W = 1080, P = 48, RH = 58, top = 300, cols = [P, P + 120, W - P - 300, W - P];
+    const H = top + 70 + L.length * RH + 120;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d'), F = (w, s, f) => `${w} ${s}px ${f},sans-serif`;
+    x.fillStyle = '#faf6f8'; x.fillRect(0, 0, W, H);
+    const gr = x.createLinearGradient(0, 0, W, 220); gr.addColorStop(0, '#b01e63'); gr.addColorStop(1, '#8e1650');
+    x.fillStyle = gr; x.fillRect(0, 0, W, 210);
+    if (logoImg) { x.fillStyle = '#fff'; x.beginPath(); x.arc(P + 60, 105, 64, 0, 7); x.fill(); x.drawImage(logoImg, P, 45, 120, 120); }
+    x.fillStyle = '#fff'; x.font = F(500, 44, 'Mitr'); x.fillText('ผลคะแนน' + (S.subject ? ' · ' + S.subject : ''), P + 145, 98, W - P * 2 - 145);
+    x.font = F(400, 26, 'Plex'); x.fillText('โรงเรียนบาลีสาธิตศึกษา มจร วข.เชียงใหม่', P + 145, 142);
+    x.fillText(new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' }), P + 145, 178);
+    x.fillStyle = '#2a1f25'; x.font = F(600, 28, 'Plex');
+    x.fillText(`${S.nQ} ข้อ · คะแนนเต็ม ${fmt(S.full)} · ${L.length} คน · เฉลี่ย ${fmt(avg)}`, P, 262);
+    // table
+    let y = top; x.fillStyle = '#fbe7ef'; x.fillRect(P - 12, y, W - P * 2 + 24, 60);
+    x.fillStyle = '#6f6268'; x.font = F(600, 24, 'Plex');
+    x.textAlign = 'left'; x.fillText('ลำดับ', cols[0], y + 40); x.fillText('เลขที่นั่งสอบ', cols[1], y + 40);
+    x.textAlign = 'right'; x.fillText('ถูก (ข้อ)', cols[2], y + 40); x.fillText('คะแนน', cols[3], y + 40);
+    y += 60;
+    L.forEach((r, i) => {
+      if (i % 2) { x.fillStyle = '#fff'; x.fillRect(P - 12, y, W - P * 2 + 24, RH); }
+      x.fillStyle = '#2a1f25'; x.font = F(400, 28, 'Plex');
+      x.textAlign = 'left'; x.fillText(String(i + 1), cols[0], y + 39); x.fillText(r.seat, cols[1], y + 39, cols[2] - cols[1] - 160);
+      x.textAlign = 'right'; x.fillText(`${r.correct}/${r.n}`, cols[2], y + 39);
+      x.font = F(500, 30, 'Mitr'); x.fillStyle = '#b01e63'; x.fillText(fmt(r.score), cols[3], y + 40);
+      x.strokeStyle = '#eadde3'; x.beginPath(); x.moveTo(P - 12, y + RH); x.lineTo(W - P + 12, y + RH); x.stroke();
+      y += RH;
+    });
+    x.textAlign = 'center'; x.fillStyle = '#6f6268'; x.font = F(400, 22, 'Plex');
+    x.fillText('ระบบสแกนข้อสอบ · พัฒนาระบบโดย กลุ่มงานบริหารวิชาการ', W / 2, H - 50);
+    return await new Promise(ok => c.toBlob(ok, 'image/png'));
+  } finally { busy(); }
 }
 window.addEventListener('beforeunload', e => { if (S.list.length) { e.preventDefault(); e.returnValue = ''; } });
 
@@ -395,49 +457,62 @@ async function handle(src) {
 }
 
 // =============== กล้องในหน้าเว็บ ===============
-let stream = null;
-function stopCam() { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; const c = $('#cam'); if (c) c.remove(); }
+// เปิดกล้องครั้งเดียวแล้วพักไว้ระหว่างสแกนต่อเนื่อง (ไม่ต้องขออนุญาตซ้ำ) ปิดเองเมื่อว่าง 1 นาที / ออกจากหน้าสแกน / สลับแอป
+let stream = null, camEl = null, idle = 0;
+function stopCam() {
+  clearTimeout(idle);
+  if (stream) stream.getTracks().forEach(t => t.stop()); stream = null;
+  if (camEl) camEl.remove(); camEl = null; window.onresize = null;
+}
+function pauseCam() {
+  if (camEl) camEl.hidden = true;
+  if (stream) stream.getVideoTracks().forEach(t => t.enabled = false);
+  clearTimeout(idle); idle = setTimeout(stopCam, 60000);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopCam(); });
+function camLayout() {
+  const g = $('#guide'); if (!g) return;
+  const ar = S.camMode === 'half' ? 1.01 : 1.63, W = innerWidth * 0.9, H = (innerHeight - 140) * 0.8;
+  const a = innerHeight > innerWidth ? 1 / ar : ar;
+  let w = W, h = w / a; if (h > H) { h = H; w = h * a; }
+  g.style.width = w + 'px'; g.style.height = h + 'px';
+  $('#camTip').textContent = S.camMode === 'half' ? 'ถ่ายครึ่งซ้าย: ให้สี่เหลี่ยมดำ 4 อันอยู่ที่มุมกรอบ' : 'ถ่ายเต็มหน้า: ให้สี่เหลี่ยมดำ 4 มุมอยู่ที่มุมกรอบ';
+  camEl.querySelectorAll('#camSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === S.camMode));
+}
 async function openCamera(t) {
   target = t;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return pickPhoto(t);
-  S.camMode = S.nQ <= 60 ? S.camMode : 'full';
-  const el = document.createElement('div'); el.className = 'cam'; el.id = 'cam';
-  el.innerHTML = `<video playsinline muted autoplay></video><div class="guide" id="guide"><i style="left:-10px;top:-10px"></i><i style="right:-10px;top:-10px"></i><i style="left:-10px;bottom:-10px"></i><i style="right:-10px;bottom:-10px"></i></div>
-    <div class="tip" id="camTip"></div>
-    <div class="ctl"><button class="x" id="camX">ยกเลิก</button><button class="shut" id="camShot" aria-label="ถ่าย"></button>
-    <div class="seg" id="camSeg">${S.nQ <= 60 ? '<button data-m="half">ครึ่ง</button>' : ''}<button data-m="full">เต็ม</button></div></div>`;
-  document.body.append(el);
-  const v = el.querySelector('video');
-  const layout = () => {
-    const g = $('#guide'); if (!g) return;
-    const ar = S.camMode === 'half' ? 1.01 : 1.63, W = innerWidth * 0.9, H = (innerHeight - 140) * 0.8;
-    const port = innerHeight > innerWidth, a = port ? 1 / ar : ar;
-    let w = W, h = w / a; if (h > H) { h = H; w = h * a; }
-    g.style.width = w + 'px'; g.style.height = h + 'px';
-    $('#camTip').textContent = S.camMode === 'half' ? 'ถ่ายครึ่งซ้าย: ให้สี่เหลี่ยมดำ 4 อันอยู่ที่มุมกรอบ' : 'ถ่ายเต็มหน้า: ให้สี่เหลี่ยมดำ 4 มุมอยู่ที่มุมกรอบ';
-    el.querySelectorAll('#camSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === S.camMode));
-  };
-  layout(); window.onresize = layout;
-  $('#camSeg').onclick = e => { const b = e.target.closest('button'); if (b) { S.camMode = b.dataset.m; layout(); } };
-  $('#camX').onclick = stopCam;
+  if (S.nQ > 60) S.camMode = 'full';
+  if (!camEl) {
+    camEl = document.createElement('div'); camEl.className = 'cam';
+    camEl.innerHTML = `<video playsinline muted autoplay></video><div class="guide" id="guide"><i style="left:-10px;top:-10px"></i><i style="right:-10px;top:-10px"></i><i style="left:-10px;bottom:-10px"></i><i style="right:-10px;bottom:-10px"></i></div>
+      <div class="tip" id="camTip"></div>
+      <div class="ctl"><button class="x" id="camX">ปิดกล้อง</button><button class="shut" id="camShot" aria-label="ถ่าย"></button><div class="seg" id="camSeg"></div></div>`;
+    document.body.append(camEl);
+    $('#camSeg').onclick = e => { const b = e.target.closest('button'); if (b) { S.camMode = b.dataset.m; camLayout(); } };
+    $('#camX').onclick = stopCam;
+    $('#camShot').onclick = shoot;
+    window.onresize = camLayout;
+  }
+  $('#camSeg').innerHTML = (S.nQ <= 60 ? '<button data-m="half">ครึ่ง</button>' : '') + '<button data-m="full">เต็ม</button>';
+  camEl.hidden = false; camLayout(); clearTimeout(idle);
+  const v = camEl.querySelector('video');
+  if (stream) { stream.getVideoTracks().forEach(t => t.enabled = true); v.play().catch(() => {}); return; }
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1920 } } });
     v.srcObject = stream;
-    const track = stream.getVideoTracks()[0];
-    try { await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e) {}
-  } catch (e) {
-    stopCam(); toast('เปิดกล้องในหน้าเว็บไม่ได้ ใช้กล้อง/รูปของเครื่องแทน'); return pickPhoto(t);
+    try { await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e) {}
+  } catch (e) { stopCam(); toast('เปิดกล้องในหน้าเว็บไม่ได้ ใช้กล้อง/รูปของเครื่องแทน'); pickPhoto(t); }
+}
+async function shoot() {
+  const track = stream && stream.getVideoTracks()[0], v = camEl && camEl.querySelector('video'); if (!track || !v) return;
+  let src = null;
+  if ('ImageCapture' in window) {
+    try { src = await Promise.race([new ImageCapture(track).takePhoto(), new Promise((_, no) => setTimeout(no, 4000))]); } catch (e) { src = null; }
   }
-  $('#camShot').onclick = async () => {
-    const track = stream && stream.getVideoTracks()[0]; if (!track) return;
-    let src = null;
-    if ('ImageCapture' in window) {
-      try { src = await Promise.race([new ImageCapture(track).takePhoto(), new Promise((_, no) => setTimeout(() => no(), 4000))]); } catch (e) { src = null; }
-    }
-    if (!src) { const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0); src = c; }
-    stopCam(); window.onresize = null;
-    handle(src);
-  };
+  if (!src) { const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0); src = c; }
+  pauseCam();
+  handle(src);
 }
 
 go('key');

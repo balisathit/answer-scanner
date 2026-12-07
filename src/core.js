@@ -1,6 +1,7 @@
 // ===== OMR core: pure functions, no DOM =====
 const OMR = (() => {
   const T = __TEMPLATE__;
+  if (!T.bubbles) T.bubbles = Array.from({ length: 100 }, (_, q) => [0, 1, 2, 3, 4].map(o => [T.cx[((q / 20) | 0) * 5 + o], T.ry[q % 20]]));
   const M = T.markers;
   const MODES = {
     full: { pts: [M.TL, M.TR, M.BR, M.BL], maxQ: 100, x1: 842 },
