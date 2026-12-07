@@ -165,7 +165,28 @@ function modal(html) { $('#modalBody').innerHTML = html; $('#modal').hidden = fa
 function closeModal() { $('#modal').hidden = true; $('#modalBody').innerHTML = ''; }
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) closeModal(); });
 
+// ---------- เก็บข้อมูลไว้ในเครื่องนี้ (localStorage) ไม่ส่งออกไปที่ใด ----------
+const STORE = 'answerScanner.v1';
+function persist() {
+  try { localStorage.setItem(STORE, JSON.stringify({ subject: S.subject, nQ: S.nQ, full: S.full, key: S.key, list: S.list, camMode: S.camMode, at: Date.now() })); } catch (e) {}
+}
+function restore() {
+  try {
+    const d = JSON.parse(localStorage.getItem(STORE) || 'null'); if (!d) return false;
+    S.subject = d.subject || ''; S.nQ = d.nQ || 0; S.full = d.full || 0; S.camMode = d.camMode || 'half';
+    if (Array.isArray(d.key)) d.key.forEach((v, i) => { if (i < 100) S.key[i] = v; });
+    S.list = Array.isArray(d.list) ? d.list : [];
+    return !!(S.nQ || S.list.length);
+  } catch (e) { return false; }
+}
+function newSubject() {
+  const n = S.list.length;
+  if (!confirm(n ? `เริ่มวิชาใหม่: ล้างเฉลยและรายการคะแนน ${n} คน\nควรบันทึกรูปคะแนนเก็บไว้ก่อน — ล้างเลยไหม?` : 'เริ่มวิชาใหม่: ล้างการตั้งค่าและเฉลยทั้งหมด?')) return;
+  S.subject = ''; S.nQ = 0; S.full = 0; S.key.fill(null); S.list = []; S.cur = null;
+  persist(); go('key'); toast('เริ่มวิชาใหม่แล้ว');
+}
 function chips() {
+  persist();
   $('#chips').innerHTML = (S.subject ? `<span class="chip gold">${esc(S.subject)}</span>` : '') +
     (S.nQ && S.full ? `<span class="chip">${S.nQ} ข้อ · เต็ม ${fmt(S.full)}</span>` : '<span class="chip">ยังไม่ตั้งค่าข้อสอบ</span>') +
     (S.list.length ? `<span class="chip">ตรวจแล้ว ${S.list.length} คน</span>` : '');
@@ -199,7 +220,9 @@ function viewKey() {
       <textarea id="kTxt" placeholder="เช่น ABDCE BBACD … หรือ 12435 22134 …" style="margin-top:8px"></textarea>
       <button class="btn sm" id="kApply" style="margin-top:8px">ใช้เฉลยที่พิมพ์</button></details>
   </div>
-  <button class="btn pri wide" id="kGo">ไปหน้าสแกน →</button>`;
+  <button class="btn pri wide" id="kGo">ไปหน้าสแกน →</button>
+  <button class="btn wide" id="kNew" style="margin-top:12px">🔄 เริ่มวิชาใหม่</button>`;
+  $('#kNew').onclick = newSubject;
   drawKey();
   $('#iSub').oninput = e => { S.subject = e.target.value.trim(); chips(); };
   $('#iN').onchange = e => { S.nQ = Math.max(0, Math.min(100, parseInt(e.target.value) || 0)); S.cur = null; viewKey(); chips(); };
@@ -221,6 +244,7 @@ function viewKey() {
   };
 }
 function drawKey() {
+  persist();
   let h = '';
   for (let q = 0; q < S.nQ; q++) h += `<div class="krow${S.key[q] === null ? ' miss' : ''}"><b>${q + 1}</b>` +
     OPT.map((o, i) => `<button class="opt${S.key[q] === i ? ' on' : ''}" data-q="${q}" data-o="${i}" aria-label="ข้อ ${q + 1} ${o}">${o}</button>`).join('') + '</div>';
@@ -337,8 +361,10 @@ function viewList() {
   <div class="card">${n ? `<table><thead><tr><th>เลขที่นั่งสอบ</th><th class="num">ถูก</th><th class="num">คะแนน</th><th></th></tr></thead><tbody>
     ${L.map(r => `<tr><td>${esc(r.seat)}</td><td class="num">${r.correct}/${r.n}</td><td class="num"><b>${fmt(r.score)}</b></td><td class="num"><button class="btn sm" data-del="${esc(r.seat)}">ลบ</button></td></tr>`).join('')}
     </tbody></table>` : '<div class="empty">ยังไม่มีรายการ ไปหน้าสแกนเพื่อเริ่มตรวจ</div>'}</div>
-  <p class="muted small">ข้อมูลอยู่ในหน้านี้เท่านั้น ปิดหรือรีเฟรชแล้วจะหาย ให้บันทึกเป็นรูปหรือคัดลอกไปเก็บก่อน</p>
-  ${n ? '<button class="btn wide" id="lClr">ล้างรายการทั้งหมด</button>' : ''}`;
+  <p class="muted small">ข้อมูลเก็บไว้ในเครื่องนี้ ปิดแล้วเปิดใหม่ก็ยังอยู่ (ไม่ส่งออกไปที่ใด) · ถ้าล้างประวัติเบราว์เซอร์จะหาย ควรบันทึกรูปคะแนนเก็บไว้ทุกครั้ง</p>
+  ${n ? '<button class="btn wide" id="lClr">ล้างรายการคะแนน (เก็บเฉลยไว้)</button>' : ''}
+  <button class="btn wide" id="lNew" style="margin-top:12px">🔄 เริ่มวิชาใหม่</button>`;
+  $('#lNew').onclick = newSubject;
   if (!n) return;
   $('#lCopy').onclick = async () => {
     const t = `คะแนน${S.subject ? 'วิชา' + S.subject : 'สอบ'} เต็ม ${num(S.full)} คะแนน\n\n` + L.map(r => `${r.seat}. ${fmt(r.score)} คะแนน`).join('\n');
@@ -533,7 +559,8 @@ async function shoot() {
   handle(src);
 }
 
-go('key');
+if (restore()) { go(ready() ? (S.list.length ? 'list' : 'scan') : 'key'); toast(S.list.length ? `กู้ข้อมูลล่าสุดแล้ว (ตรวจแล้ว ${S.list.length} คน)` : 'กู้ข้อมูลล่าสุดแล้ว'); }
+else go('key');
 })();
 </script>
 </body>
