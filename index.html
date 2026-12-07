@@ -342,16 +342,12 @@ const OMR = (() => {
     for (let q = 0; q < nQ; q++) for (const b of m[q]) ds.push(b.d);
     ds.sort((a, b) => a - b);
     const pct = p => ds[Math.min(ds.length - 1, Math.floor(ds.length * p))];
-    const base = pct(0.5);
-    let top = pct(0.97);
-    const rowMax = [];
-    for (let q = 0; q < nQ; q++) rowMax.push(Math.max(...m[q].map(b => b.d)));
-    rowMax.sort((a, b) => a - b);
-    top = Math.max(top, rowMax[Math.floor(rowMax.length * 0.75)]);
+    const base = pct(0.5);               // level of an empty bubble
+    const top = ds[ds.length - 1];       // darkest bubble on the sheet
     const gap = top - base;
-    const blankSheet = gap < 0.15;
-    const mid = base + Math.max(0.12, gap * 0.45);
-    const lowAmb = base + Math.max(0.08, gap * 0.25);
+    const blankSheet = gap < 0.2;
+    const mid = base + Math.max(0.18, gap * 0.4);
+    const lowAmb = base + Math.max(0.1, gap * 0.22);
     let glareCount = 0;
     const res = [];
     for (let q = 0; q < nQ; q++) {
