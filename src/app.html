@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fdf2f6">
+<title>ระบบสแกนข้อสอบ · โรงเรียนบาลีสาธิตศึกษา มจร วข.เชียงใหม่</title>
+<style>
+/* ใช้แนวดีไซน์เดียวกับระบบห้องเรียนออนไลน์ (สมุดสติกเกอร์ เส้นหมึกหนา เงาแข็ง) โทนชมพูอ่อน มจร. · ใช้ฟอนต์ในเครื่อง ไม่โหลดฟอนต์จากเว็บ */
+:root{color-scheme:light;--bg:#fdf2f6;--dot:#f2d5e0;--paper:#fffbfc;--ink:#2b1a22;--mute:#87707b;--line:#2b1a22;--soft:#f8e5ed;
+--pink:#f8c3d6;--pink2:#f2a2c0;--green:#c3ecb2;--red:#ffc0c0;--yellow:#ffe189;--blue:#cfe3ff;--bw:2.5px;--sh:0 4px 0 var(--ink);--r:22px}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans Thai","Sarabun","Leelawadee UI","Thonburi",system-ui,sans-serif;overflow-x:clip;
+background:var(--bg) radial-gradient(var(--dot) 1.4px,transparent 1.6px) 0 0/22px 22px;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.big{font-weight:700;line-height:1.2;margin:0}h1{font-size:clamp(24px,6vw,32px)}h2{font-size:19px}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px max(4vw,16px) 4px;max-width:900px;margin:0 auto}
+.hello{color:var(--mute);font-size:14px}.top h1{margin:2px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;border-radius:99px;padding:3px 11px;background:var(--soft);color:var(--ink)}
+.chip.pink{background:var(--pink)}.chip.green{background:var(--green)}.chip.yellow{background:var(--yellow)}.chip.red{background:var(--red)}.chip.blue{background:var(--blue)}.chip.out{border:2px solid var(--line)}
+.logo{flex:none;width:54px;height:54px;border-radius:50%;border:var(--bw) solid var(--line);box-shadow:var(--sh);background:var(--pink);display:grid;place-items:center;font-size:26px}
+main{max-width:900px;margin:0 auto;padding:12px max(4vw,14px) 120px}
+.card{background:var(--paper);border:var(--bw) solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:16px;box-shadow:var(--sh)}
+.card h2{margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.row>*{flex:1 1 140px}.row>.fit{flex:0 0 auto}
+label.f{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-bottom:4px}
+input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:9px 12px;width:100%;min-height:48px}
+textarea{min-height:80px;resize:vertical;font-family:ui-monospace,monospace;letter-spacing:1px}
+:focus-visible{outline:3px solid #c2185b;outline-offset:2px}
+.btn{font:inherit;font-weight:600;border:var(--bw) solid var(--line);background:var(--paper);color:var(--ink);border-radius:16px;padding:9px 16px;min-height:48px;cursor:pointer;white-space:nowrap;box-shadow:0 3px 0 var(--ink);transition:transform .06s,box-shadow .06s}
+.btn:active{transform:translateY(3px);box-shadow:0 0 0 var(--ink)}
+.btn.pri{background:var(--ink);color:var(--paper)}.btn.acc{background:var(--pink)}
+.btn.sm{min-height:38px;padding:4px 12px;font-size:14px;border-radius:12px;border-width:2px;box-shadow:0 2px 0 var(--ink)}
+.btn.wide{width:100%}.btn:disabled{opacity:.5;cursor:default}
+.muted{color:var(--mute)}.small{font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.seg{display:inline-flex;gap:4px;padding:4px;border:var(--bw) solid var(--line);border-radius:18px;background:var(--soft);max-width:100%}
+.seg button{flex:1 0 auto;border:2px solid transparent;background:none;color:var(--mute);font:inherit;font-weight:600;padding:6px 12px;min-height:40px;border-radius:13px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--pink);color:var(--ink);border-color:var(--line)}
+/* hero */
+.hero{position:relative;background:var(--paper);border:var(--bw) solid var(--line);border-radius:26px;box-shadow:var(--sh);margin:62px 0 18px}
+.hero .in{padding:18px 18px 16px}.hero .lbl{color:var(--mute);font-weight:600}
+.big{font-size:clamp(44px,13vw,62px);letter-spacing:-1px;margin:6px 0 4px}.big small{font-size:.42em;color:var(--mute);letter-spacing:0;font-weight:600}
+.hero .foot{border-top:var(--bw) solid var(--line);background:var(--pink);border-radius:0 0 23px 23px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--ink)}
+.hero .foot.green{background:var(--green)}.hero .foot.yellow{background:var(--yellow)}
+.mascot{position:absolute;right:18px;top:-70px;width:126px;height:86px;pointer-events:none}
+/* answer key */
+.keygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 16px;margin-top:12px}
+.krow{display:flex;align-items:center;gap:4px}.krow b{width:30px;text-align:right;margin-right:4px;font-size:14px}
+.krow.miss b{color:#c2185b}
+.opt{width:34px;height:34px;padding:0;border-radius:50%;border:2px solid var(--line);background:var(--paper);font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:var(--ink)}
+.opt.on{background:var(--ink);color:var(--paper)}
+details{margin-top:12px}summary{cursor:pointer;font-weight:600;color:var(--mute)}
+/* lists */
+.flags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1.5px dashed var(--soft);padding:8px;text-align:left;vertical-align:middle}
+th{font-weight:600;font-size:13px;color:var(--mute)}.num{text-align:right}
+.empty{padding:22px 10px;text-align:center;color:var(--mute)}
+.note{border-radius:14px;padding:10px 12px;margin-top:10px;font-size:14px;font-weight:600;border:2px solid var(--line)}
+.note.warn{background:var(--yellow)}.note.bad{background:var(--red)}.note.ok{background:var(--green)}
+/* bottom nav */
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--paper);border-top:var(--bw) solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.bnav button{border:0;background:none;color:var(--mute);font:inherit;font-size:12px;font-weight:600;display:grid;justify-items:center;gap:2px;padding:4px 0;min-height:54px;cursor:pointer}
+.bnav svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.bnav button[aria-current=true]{color:var(--ink)}.bnav button[aria-current=true] span{background:var(--pink);border-radius:99px;padding:0 8px}
+.bnav .fab{position:relative;top:-16px;min-height:0}
+.bnav .fab i{display:grid;place-items:center;width:66px;height:66px;border-radius:50%;background:var(--pink);border:var(--bw) solid var(--line);box-shadow:var(--sh);color:var(--ink);font-style:normal}
+.bnav .fab i svg{width:32px;height:32px}.bnav .fab span{color:var(--ink);margin-top:4px}
+footer{text-align:center;color:var(--mute);font-size:13px;padding:6px 16px 0;max-width:900px;margin:0 auto}
+/* overlays */
+.modal{position:fixed;inset:0;background:rgba(43,26,34,.45);z-index:30;display:grid;place-items:end center}
+.modal .sheet{background:var(--paper);border:var(--bw) solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;width:min(900px,100%);max-height:94vh;overflow:auto;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
+.cwrap{overflow:auto;border:2px solid var(--line);border-radius:14px;margin:10px 0;background:#fff}
+.cwrap canvas{display:block;width:100%;height:auto;touch-action:manipulation}.cwrap.zoom canvas{width:230%}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;vertical-align:-1px;border:1.5px solid var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);opacity:0;visibility:hidden;background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:16px;z-index:40;transition:.18s;max-width:92vw;font-weight:600}
+.toast.on{transform:translateX(-50%);opacity:1;visibility:visible}
+.busy{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(253,242,246,.88)}
+.busy-card{background:var(--paper);border:var(--bw) solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:22px 24px;text-align:center;width:min(300px,90vw)}
+.busy-card .mascot{position:static;display:block;margin:0 auto;width:120px;height:84px}
+.dots{display:flex;gap:6px;justify-content:center;margin:10px 0}.dots i{width:9px;height:9px;border-radius:50%;background:var(--ink);animation:dot 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,100%{opacity:.25}50%{opacity:1}}
+/* camera */
+.cam{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column}
+.cam video{flex:1;width:100%;height:100%;object-fit:contain;min-height:0}
+.cam .guide{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);border:3px dashed rgba(255,255,255,.9);border-radius:10px;box-shadow:0 0 0 2000px rgba(0,0,0,.25);pointer-events:none}
+.cam .guide i{position:absolute;width:18px;height:18px;background:#f8c3d6;border:2px solid #000}
+.cam .tip{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;text-align:center;color:#fff;font-weight:600;text-shadow:0 1px 3px #000}
+.cam .ctl{display:flex;align-items:center;justify-content:space-around;padding:14px 10px calc(16px + env(safe-area-inset-bottom));background:#111;gap:10px}
+.cam .shut{width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:var(--pink);cursor:pointer;flex:none}
+.cam .seg{background:#222;border-color:#555}.cam .seg button{color:#ccc}.cam .seg button[aria-pressed=true]{color:var(--ink)}
+.cam .x{background:none;border:2px solid #fff;color:#fff;border-radius:14px;font:inherit;font-weight:600;padding:8px 14px;cursor:pointer}
+@media(min-width:900px){.bnav{max-width:900px;margin:0 auto;border:var(--bw) solid var(--line);border-bottom:0;border-radius:22px 22px 0 0}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <div class="hello">โรงเรียนบาลีสาธิตศึกษา มจร วข.เชียงใหม่</div>
+    <h1>ระบบสแกนข้อสอบ</h1>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="logo" aria-hidden="true">📝</div>
+</header>
+<div id="lineNote" class="card" style="max-width:900px;margin:8px auto 0;width:calc(100% - 28px)" hidden>
+  <b>กำลังเปิดใน LINE</b>
+  <p class="small" style="margin:4px 0 0">กล้องอาจใช้ไม่ได้ใน LINE กดเมนู <b>⋮</b> มุมขวาบน แล้วเลือก <b>"เปิดในเบราว์เซอร์อื่น"</b> (Chrome/Safari)</p>
+</div>
+<main id="main"></main>
+<footer>พัฒนาระบบโดย กลุ่มงานบริหารวิชาการ<br>ระบบสแกนข้อสอบ โรงเรียนบาลีสาธิตศึกษา มจร วข.เชียงใหม่</footer>
+<nav class="bnav" id="bnav">
+  <button data-v="key"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9l2 2 4-4M8 15h8"/></svg><span>เฉลย</span></button>
+  <button data-v="scan" class="fab"><i><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i><span>สแกน</span></button>
+  <button data-v="list"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>คะแนน</span></button>
+</nav>
+<div id="modal" class="modal" hidden><div class="sheet" id="modalBody"></div></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="busy" class="busy" hidden><div class="busy-card" id="busyCard"></div></div>
+<input type="file" id="filePick" accept="image/*" hidden>
+
+<script>
+/*CORE*/
+</script>
+<script>
+(() => {
+// ---------- LINE: เปิดในเบราว์เซอร์ภายนอก ----------
+const inLine = /\bLine\//i.test(navigator.userAgent);
+if (inLine) {
+  const u = new URL(location.href);
+  if (!u.searchParams.has('openExternalBrowser')) { u.searchParams.set('openExternalBrowser', '1'); location.replace(u.href); return; }
+  document.getElementById('lineNote').hidden = false;
+}
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const OPT = ['A', 'B', 'C', 'D', 'E'];
+const MASCOT = `<svg class="mascot" viewBox="0 0 110 76" aria-hidden="true"><g stroke="#2b1a22" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M14 78c3-17 20-26 41-26s38 9 41 26z" fill="#f39a2e"/><path d="M38 55c10 6 20 14 28 23" fill="none" stroke="#c46a10"/><path d="M71 54c-4 4-6 9-6 15" fill="none" stroke="#c46a10"/>
+<circle cx="28" cy="35" r="6" fill="#f5d2b0"/><circle cx="82" cy="35" r="6" fill="#f5d2b0"/><circle cx="55" cy="32" r="26" fill="#f5d2b0"/>
+<path d="M29.5 29a26 26 0 0 1 51 0c-7-7-16-10-25.5-10S36.5 22 29.5 29z" fill="#c9ad8c" opacity=".45" stroke="none"/>
+<path d="M44 34q4-4 8 0M58 34q4-4 8 0" fill="none"/><path d="M50 43q5 4 10 0" fill="none"/>
+<path d="M55 78V60c-3-1-6 2-6 6v12zM55 78V60c3-1 6 2 6 6v12z" fill="#f5d2b0"/></g>
+<ellipse cx="40" cy="41" rx="5" ry="3" fill="#ffb3c4"/><ellipse cx="70" cy="41" rx="5" ry="3" fill="#ffb3c4"/></svg>`;
+
+// ---------- state (อยู่ในหน้านี้เท่านั้น ไม่บันทึกที่ใด) ----------
+const S = { view: 'key', subject: '', nQ: 40, full: 20, key: new Array(100).fill(null), cur: null, list: [], camMode: 'half' };
+const fmt = v => (Math.round(v * 100) / 100).toFixed(2);
+const keyMissing = () => { const m = []; for (let q = 0; q < S.nQ; q++) if (S.key[q] === null) m.push(q + 1); return m; };
+
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600); }
+function busy(msg) {
+  const b = $('#busy');
+  if (!msg) { b.hidden = true; return; }
+  $('#busyCard').innerHTML = `${MASCOT}<div class="dots"><i></i><i></i><i></i></div><b>${esc(msg)}</b>`; b.hidden = false;
+}
+function modal(html) { $('#modalBody').innerHTML = html; $('#modal').hidden = false; }
+function closeModal() { $('#modal').hidden = true; $('#modalBody').innerHTML = ''; }
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) closeModal(); });
+
+function chips() {
+  $('#chips').innerHTML = (S.subject ? `<span class="chip pink">${esc(S.subject)}</span>` : '') +
+    `<span class="chip blue">${S.nQ} ข้อ · เต็ม ${fmt(S.full)}</span>` +
+    (S.list.length ? `<span class="chip green">ตรวจแล้ว ${S.list.length} คน</span>` : '');
+}
+function go(v) {
+  S.view = v;
+  document.querySelectorAll('#bnav button').forEach(b => b.setAttribute('aria-current', b.dataset.v === v));
+  chips(); ({ key: viewKey, scan: viewScan, list: viewList })[v]();
+  window.scrollTo(0, 0);
+}
+$('#bnav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.v); });
+
+// =============== หน้า 1: เฉลย ===============
+function viewKey() {
+  const miss = keyMissing();
+  $('#main').innerHTML = `
+  <div class="hero">${MASCOT}<div class="in"><div class="lbl">ขั้นที่ 1 · ตั้งค่าข้อสอบ</div>
+    <div class="big">${S.nQ}<small> ข้อ · คะแนนเต็ม ${fmt(S.full)}</small></div></div>
+    <div class="foot ${miss.length ? '' : 'green'}" id="kFoot"></div></div>
+  <div class="card"><div class="row">
+    <div style="flex-basis:100%"><label class="f" for="iSub">ชื่อวิชา (ไม่บังคับ)</label><input id="iSub" value="${esc(S.subject)}" placeholder="เช่น ภาษาอังกฤษ ม.3"></div>
+    <div><label class="f" for="iN">จำนวนข้อ (1–100)</label><input id="iN" type="number" inputmode="numeric" min="1" max="100" value="${S.nQ}"></div>
+    <div><label class="f" for="iF">คะแนนเต็ม</label><input id="iF" type="number" inputmode="decimal" min="0.01" step="any" value="${S.full}"></div>
+  </div></div>
+  <div class="card"><div class="bar"><h2 style="margin:0">เฉลย</h2>
+    <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm acc" id="kScan">📷 สแกนกระดาษเฉลย</button><button class="btn sm" id="kClr">ล้าง</button></span></div>
+    <p class="muted small" style="margin:6px 0 0">แตะตัวเลือกที่ถูกของแต่ละข้อ</p>
+    <div class="keygrid" id="kGrid"></div>
+    <details><summary>พิมพ์เฉลยต่อกันทีเดียว</summary>
+      <textarea id="kTxt" placeholder="เช่น ABDCE BBACD … หรือ 12435 22134 …" style="margin-top:8px"></textarea>
+      <button class="btn sm" id="kApply" style="margin-top:8px">ใช้เฉลยที่พิมพ์</button></details>
+  </div>
+  <button class="btn pri wide" id="kGo">ไปหน้าสแกน →</button>`;
+  drawKey();
+  $('#iSub').oninput = e => { S.subject = e.target.value.trim(); chips(); };
+  $('#iN').onchange = e => { S.nQ = Math.max(1, Math.min(100, parseInt(e.target.value) || 1)); S.cur = null; viewKey(); chips(); };
+  $('#iF').onchange = e => { S.full = Math.max(0.01, parseFloat(e.target.value) || 1); viewKey(); chips(); };
+  $('#kClr').onclick = () => { if (confirm('ล้างเฉลยทั้งหมด?')) { S.key.fill(null); drawKey(); } };
+  $('#kApply').onclick = () => {
+    const s = $('#kTxt').value.toUpperCase().replace(/[^A-E1-5]/g, '');
+    if (!s) return;
+    for (let q = 0; q < Math.min(100, s.length); q++) { const c = s[q]; S.key[q] = /\d/.test(c) ? +c - 1 : c.charCodeAt(0) - 65; }
+    if (s.length !== S.nQ) { S.nQ = Math.min(100, s.length); toast(`ตั้งจำนวนข้อเป็น ${S.nQ} ตามเฉลยที่พิมพ์`); }
+    viewKey();
+  };
+  $('#kScan').onclick = () => pickPhoto('key');
+  $('#kGo').onclick = () => go('scan');
+  $('#kGrid').onclick = e => {
+    const b = e.target.closest('.opt'); if (!b) return;
+    const q = +b.dataset.q, o = +b.dataset.o; S.key[q] = S.key[q] === o ? null : o; drawKey();
+  };
+}
+function drawKey() {
+  let h = '';
+  for (let q = 0; q < S.nQ; q++) h += `<div class="krow${S.key[q] === null ? ' miss' : ''}"><b>${q + 1}</b>` +
+    OPT.map((o, i) => `<button class="opt${S.key[q] === i ? ' on' : ''}" data-q="${q}" data-o="${i}" aria-label="ข้อ ${q + 1} ${o}">${o}</button>`).join('') + '</div>';
+  $('#kGrid').innerHTML = h;
+  const miss = keyMissing(), f = $('#kFoot');
+  f.className = 'foot ' + (miss.length ? '' : 'green');
+  f.innerHTML = miss.length ? `<b>ยังไม่ใส่เฉลย ${miss.length} ข้อ</b><span class="small">${miss.slice(0, 12).join(', ')}${miss.length > 12 ? ' …' : ''}</span>` : '<b>✓ ใส่เฉลยครบแล้ว พร้อมสแกน</b>';
+}
+
+// =============== หน้า 2: สแกน ===============
+function viewScan() {
+  const miss = keyMissing();
+  if (miss.length) {
+    $('#main').innerHTML = `<div class="hero">${MASCOT}<div class="in"><div class="lbl">ขั้นที่ 2 · สแกน</div><h2 style="margin-top:6px">ใส่เฉลยให้ครบก่อนนะ</h2>
+      <p class="muted">ยังขาดเฉลยอีก ${miss.length} ข้อ</p><button class="btn acc" id="toKey">ไปหน้าเฉลย</button></div></div>`;
+    $('#toKey').onclick = () => go('key'); return;
+  }
+  if (S.cur) return viewResult();
+  const half = S.nQ <= 60;
+  $('#main').innerHTML = `
+  <div class="hero">${MASCOT}<div class="in"><div class="lbl">ขั้นที่ 2 · สแกนกระดาษคำตอบ</div>
+    <h2 style="margin:6px 0 4px">${half ? 'ถ่ายแค่ครึ่งซ้ายก็พอ (ข้อ 1–60)' : 'ถ่ายเต็มหน้ากระดาษ'}</h2>
+    <p class="muted small" style="margin:0">${half ? 'ให้เห็นสี่เหลี่ยมดำ 4 อัน: มุมซ้ายบน–ล่าง และกลางบน–ล่าง ภาพจะใหญ่และอ่านแม่นกว่า' : 'ให้เห็นสี่เหลี่ยมดำครบทั้ง 4 มุมกระดาษ'}</p></div>
+    <div class="foot"><button class="btn pri" id="sCam">📷 เปิดกล้อง</button><button class="btn" id="sPick">🖼️ เลือกรูป</button></div></div>
+  <div class="card"><h2>ถ่ายให้แม่น</h2><ul class="small" style="margin:0;padding-left:20px">
+    <li>วางกระดาษบนพื้นเรียบ กลับหัวหรือเอียงได้ ระบบหมุนให้เอง</li>
+    <li>เลี่ยงไฟส่องตรงจนเป็นวงขาวสะท้อน</li>
+    <li>ถือมือให้นิ่ง รอกล้องโฟกัสก่อนกด</li></ul></div>`;
+  $('#sCam').onclick = () => openCamera('sheet');
+  $('#sPick').onclick = () => pickPhoto('sheet');
+}
+
+function tally(c) {
+  let correct = 0;
+  for (let q = 0; q < S.nQ; q++) if (c.ans[q] !== null && c.ans[q] === S.key[q]) correct++;
+  return { correct, score: correct / S.nQ * S.full };
+}
+function viewResult() {
+  const c = S.cur, t = tally(c);
+  const fl = []; c.flag.forEach((f, q) => { if (f && !c.edited[q]) fl.push(`<span class="chip yellow">ข้อ ${q + 1}: ${esc(f)}</span>`); });
+  $('#main').innerHTML = `
+  <div class="hero">${MASCOT}<div class="in"><div class="lbl">ผลตรวจแผ่นนี้${c.mode === 'half' ? ' · ครึ่งหน้า' : ''}</div>
+    <div class="big">${fmt(t.score)}<small> / ${fmt(S.full)} คะแนน</small></div>
+    <div class="muted">ถูก ${t.correct} จาก ${S.nQ} ข้อ</div></div>
+    <div class="foot ${fl.length ? 'yellow' : 'green'}"><b>${fl.length ? `⚠️ ควรตรวจด้วยตา ${fl.length} ข้อ` : '✓ อ่านได้ชัดทุกข้อ'}</b>
+      <button class="btn sm" id="rView">ดูกระดาษ / แก้คำตอบ</button></div></div>
+  ${c.warns.map(w => `<div class="note warn">⚠️ ${esc(w)}</div>`).join('')}
+  ${fl.length ? `<div class="card" style="margin-top:12px"><div class="flags" style="margin:0">${fl.join('')}</div><p class="muted small" style="margin:8px 0 0">กด "ดูกระดาษ / แก้คำตอบ" แล้วแตะวงที่ถูกต้อง</p></div>` : ''}
+  <div class="card" style="margin-top:12px"><label class="f" for="rSeat">เลขที่นั่งสอบ</label>
+    <input id="rSeat" inputmode="numeric" autocomplete="off" placeholder="พิมพ์เลขที่นั่งสอบ">
+    <div class="row" style="margin-top:12px"><button class="btn pri" id="rNext">บันทึก &amp; ถ่ายแผ่นถัดไป</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="rSave">บันทึก</button><button class="btn" id="rRetake">ถ่ายใหม่</button></div>
+  </div>`;
+  $('#rView').onclick = openSheet;
+  $('#rRetake').onclick = () => { S.cur = null; openCamera('sheet'); };
+  $('#rSave').onclick = () => { if (save()) viewScan(); };
+  $('#rNext').onclick = () => { if (save()) { viewScan(); openCamera('sheet'); } };
+  $('#rSeat').onkeydown = e => { if (e.key === 'Enter') $('#rNext').click(); };
+}
+function save() {
+  const seat = $('#rSeat').value.trim();
+  if (!seat) { toast('พิมพ์เลขที่นั่งสอบก่อนบันทึก'); $('#rSeat').focus(); return false; }
+  const t = tally(S.cur), rec = { seat, correct: t.correct, n: S.nQ, score: t.score };
+  const i = S.list.findIndex(r => r.seat === seat);
+  if (i >= 0) { if (!confirm(`เลขที่นั่งสอบ ${seat} มีแล้ว (${fmt(S.list[i].score)}) แทนที่ไหม?`)) return false; S.list[i] = rec; }
+  else S.list.push(rec);
+  S.cur = null; chips(); toast(`บันทึก ${seat}: ${fmt(t.score)} คะแนน`);
+  return true;
+}
+
+// ดูภาพกระดาษ + แตะแก้คำตอบ
+function openSheet() {
+  modal(`<div class="bar"><h2 style="margin:0">กระดาษแผ่นนี้</h2><span style="display:flex;gap:8px"><button class="btn sm" id="zBtn">🔍 ขยาย</button><button class="btn sm pri" data-close>เสร็จ</button></span></div>
+    <div class="cwrap" id="cw"><canvas id="cv"></canvas></div>
+    <div class="legend"><span><span class="dot" style="background:#3fae6a"></span>ถูก</span><span><span class="dot" style="background:#e05555"></span>ผิด</span>
+    <span><span class="dot" style="background:#fff;border-color:#1a7f45;border-width:3px"></span>เฉลย</span><span><span class="dot" style="background:#ffd54a"></span>ควรตรวจ</span><span>· แตะวงกลมเพื่อเปลี่ยนคำตอบ แตะซ้ำ = ไม่ตอบ</span></div>`);
+  drawSheet();
+  $('#zBtn').onclick = () => { const z = $('#cw').classList.toggle('zoom'); $('#zBtn').textContent = z ? '🔍 ย่อ' : '🔍 ขยาย'; };
+  $('#cv').onclick = e => {
+    const cv = e.currentTarget, b = cv.getBoundingClientRect(), sc = S.cur.pic.scale;
+    const x = (e.clientX - b.left) / b.width * cv.width / sc, y = (e.clientY - b.top) / b.height * cv.height / sc;
+    let best = null, bd = OMR.T.r * 1.6;
+    for (let q = 0; q < S.nQ; q++) OMR.T.bubbles[q].forEach(([bx, by], o) => { const d = Math.hypot(bx - x, by - y); if (d < bd) { bd = d; best = [q, o]; } });
+    if (!best) return;
+    const [q, o] = best; S.cur.ans[q] = S.cur.ans[q] === o ? null : o; S.cur.edited[q] = true;
+    drawSheet(); viewResult();
+  };
+}
+function drawSheet() {
+  const P = S.cur.pic, cv = $('#cv'); if (!cv) return;
+  cv.width = P.W; cv.height = P.H;
+  const x = cv.getContext('2d'); x.putImageData(new ImageData(P.data, P.W, P.H), 0, 0);
+  const sc = P.scale, r = OMR.T.r * sc; x.lineWidth = 2.5;
+  for (let q = 0; q < S.nQ; q++) {
+    const row = OMR.T.bubbles[q], a = S.cur.ans[q];
+    if (S.cur.flag[q] && !S.cur.edited[q]) { x.fillStyle = 'rgba(255,213,74,.45)'; x.fillRect(row[0][0] * sc - r * 1.5, row[0][1] * sc - r * 1.35, (row[4][0] - row[0][0]) * sc + r * 3, r * 2.7); }
+    const k = row[S.key[q]]; x.strokeStyle = '#1a7f45'; x.beginPath(); x.arc(k[0] * sc, k[1] * sc, r * 1.25, 0, 7); x.stroke();
+    if (a !== null) { const p = row[a]; x.fillStyle = a === S.key[q] ? 'rgba(63,174,106,.6)' : 'rgba(224,85,85,.6)'; x.beginPath(); x.arc(p[0] * sc, p[1] * sc, r * 1.05, 0, 7); x.fill(); }
+  }
+}
+
+// =============== หน้า 3: คะแนน ===============
+const sorted = () => S.list.slice().sort((a, b) => a.seat.localeCompare(b.seat, 'th', { numeric: true }));
+function viewList() {
+  const L = sorted(), n = L.length, avg = n ? L.reduce((s, r) => s + r.score, 0) / n : 0;
+  $('#main').innerHTML = `
+  <div class="hero">${MASCOT}<div class="in"><div class="lbl">ขั้นที่ 3 · รายการคะแนน${S.subject ? ' · ' + esc(S.subject) : ''}</div>
+    <div class="big">${n}<small> คน${n ? ' · เฉลี่ย ' + fmt(avg) : ''}</small></div></div>
+    <div class="foot"><button class="btn pri" id="lCopy" ${n ? '' : 'disabled'}>📋 คัดลอกไปวาง Excel</button><button class="btn" id="lCsv" ${n ? '' : 'disabled'}>⬇️ CSV</button></div></div>
+  <div class="card">${n ? `<table><thead><tr><th>เลขที่นั่งสอบ</th><th class="num">ถูก</th><th class="num">คะแนน</th><th></th></tr></thead><tbody>
+    ${L.map(r => `<tr><td>${esc(r.seat)}</td><td class="num">${r.correct}/${r.n}</td><td class="num"><b>${fmt(r.score)}</b></td><td class="num"><button class="btn sm" data-del="${esc(r.seat)}">ลบ</button></td></tr>`).join('')}
+    </tbody></table>` : '<div class="empty">ยังไม่มีรายการ ไปหน้าสแกนเพื่อเริ่มตรวจ</div>'}</div>
+  <p class="muted small">ข้อมูลอยู่ในหน้านี้เท่านั้น ปิดหรือรีเฟรชแล้วจะหาย ให้คัดลอกไปเก็บก่อน</p>
+  ${n ? '<button class="btn wide" id="lClr">ล้างรายการทั้งหมด</button>' : ''}`;
+  if (!n) return;
+  const table = sep => [['เลขที่นั่งสอบ', 'ถูก (ข้อ)', 'จำนวนข้อ', `คะแนน (เต็ม ${fmt(S.full)})`], ...L.map(r => [r.seat, r.correct, r.n, fmt(r.score)])].map(r => r.join(sep)).join('\n');
+  $('#lCopy').onclick = async () => {
+    const t = table('\t');
+    try { await navigator.clipboard.writeText(t); } catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); }
+    toast('คัดลอกแล้ว เปิด Excel แล้วกดวาง');
+  };
+  $('#lCsv').onclick = () => {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + table(',')], { type: 'text/csv' }));
+    a.download = `คะแนน_${(S.subject || 'ข้อสอบ').replace(/[^\p{L}\p{N} _-]/gu, '')}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+  $('#lClr').onclick = () => { if (confirm('ล้างรายการคะแนนทั้งหมด?')) { S.list = []; viewList(); chips(); } };
+  $('#main').querySelector('table').onclick = e => {
+    const b = e.target.closest('[data-del]'); if (!b) return;
+    if (confirm(`ลบเลขที่นั่งสอบ ${b.dataset.del}?`)) { S.list = S.list.filter(r => r.seat !== b.dataset.del); viewList(); chips(); }
+  };
+}
+window.addEventListener('beforeunload', e => { if (S.list.length) { e.preventDefault(); e.returnValue = ''; } });
+
+// =============== รับภาพ ===============
+let target = 'sheet';
+function pickPhoto(t) { target = t; const f = $('#filePick'); f.value = ''; f.click(); }
+$('#filePick').onchange = e => { const f = e.target.files[0]; if (f) handle(f); };
+
+// ภาพ -> ระดับเทา (ย่อให้ด้านยาวไม่เกิน 2400 px แล้วคืนหน่วยความจำทันที)
+async function toGray(src) {
+  let bmp = src, own = false;
+  if (src instanceof Blob) {
+    try { bmp = await createImageBitmap(src, { imageOrientation: 'from-image' }); }
+    catch (e) { bmp = await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = URL.createObjectURL(src); }); }
+    own = true;
+  }
+  const W0 = bmp.width || bmp.videoWidth, H0 = bmp.height || bmp.videoHeight, s = Math.min(1, 2400 / Math.max(W0, H0));
+  const w = Math.round(W0 * s), h = Math.round(H0 * s);
+  let cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(bmp, 0, 0, w, h);
+  if (own && bmp.close) bmp.close(); if (own && bmp.src) URL.revokeObjectURL(bmp.src);
+  const d = cx.getImageData(0, 0, w, h).data, g = new Uint8Array(w * h);
+  for (let i = 0, j = 0; i < g.length; i++, j += 4) g[i] = (d[j] * 77 + d[j + 1] * 150 + d[j + 2] * 29) >> 8;
+  cv.width = cv.height = 0; cv = null;
+  return { w, h, g };
+}
+
+async function handle(src) {
+  busy('กำลังตรวจ…'); await new Promise(r => setTimeout(r, 40));
+  try {
+    let img = await toGray(src);
+    const r = OMR.read(img, S.nQ, { picture: target === 'sheet' });
+    img = null;
+    if (r.error) { busy(); modal(`<h2>อ่านกระดาษไม่ได้</h2><p>${esc(r.error)}</p><p class="muted small">ลองถ่ายใหม่ให้เห็นสี่เหลี่ยมดำครบ ถือให้นิ่ง และไม่มีแสงสะท้อน${S.nQ <= 60 ? ' · ข้อสอบไม่เกิน 60 ข้อ ถ่ายครึ่งซ้ายได้ ภาพจะชัดกว่า' : ''}</p>
+      <div class="row" style="margin-top:12px"><button class="btn" data-close>ปิด</button><button class="btn pri" id="again">📷 ถ่ายใหม่</button></div>`);
+      $('#again').onclick = () => { closeModal(); openCamera(target); }; return; }
+    const d = OMR.decide(r.m);
+    if (target === 'key') {
+      const bad = [];
+      d.answers.forEach((a, q) => { S.key[q] = a.ans; if (a.ans === null || a.flag) bad.push(q + 1); });
+      busy(); go('key');
+      toast(bad.length ? `อ่านเฉลยแล้ว ตรวจข้อ ${bad.slice(0, 8).join(', ')}${bad.length > 8 ? '…' : ''}` : 'อ่านเฉลยครบ ตรวจทานอีกครั้ง');
+      return;
+    }
+    const warns = [];
+    if (r.warn) warns.push(r.warn);
+    if (r.blurry) warns.push('ภาพค่อนข้างเบลอ ตรวจข้อสีเหลืองให้ดี หรือถ่ายใหม่ให้ชัดขึ้น');
+    if (d.glare) warns.push(`มีแสงสะท้อนใน ${d.glare} ข้อ`);
+    if (d.blank) warns.push('ไม่พบรอยฝนในกระดาษแผ่นนี้');
+    S.cur = { mode: r.mode, pic: r.pic, ans: d.answers.map(a => a.ans), flag: d.answers.map(a => a.flag), edited: [], warns };
+    busy(); go('scan');
+    setTimeout(() => { const s = $('#rSeat'); if (s) s.focus({ preventScroll: true }); }, 50);
+  } catch (e) { busy(); toast('เกิดข้อผิดพลาด: ' + e.message); }
+}
+
+// =============== กล้องในหน้าเว็บ ===============
+let stream = null;
+function stopCam() { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; const c = $('#cam'); if (c) c.remove(); }
+async function openCamera(t) {
+  target = t;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return pickPhoto(t);
+  S.camMode = S.nQ <= 60 ? S.camMode : 'full';
+  const el = document.createElement('div'); el.className = 'cam'; el.id = 'cam';
+  el.innerHTML = `<video playsinline muted autoplay></video><div class="guide" id="guide"><i style="left:-10px;top:-10px"></i><i style="right:-10px;top:-10px"></i><i style="left:-10px;bottom:-10px"></i><i style="right:-10px;bottom:-10px"></i></div>
+    <div class="tip" id="camTip"></div>
+    <div class="ctl"><button class="x" id="camX">ยกเลิก</button><button class="shut" id="camShot" aria-label="ถ่าย"></button>
+    <div class="seg" id="camSeg">${S.nQ <= 60 ? '<button data-m="half">ครึ่ง</button>' : ''}<button data-m="full">เต็ม</button></div></div>`;
+  document.body.append(el);
+  const v = el.querySelector('video');
+  const layout = () => {
+    const g = $('#guide'); if (!g) return;
+    const ar = S.camMode === 'half' ? 1.01 : 1.63, W = innerWidth * 0.9, H = (innerHeight - 140) * 0.8;
+    const port = innerHeight > innerWidth, a = port ? 1 / ar : ar;
+    let w = W, h = w / a; if (h > H) { h = H; w = h * a; }
+    g.style.width = w + 'px'; g.style.height = h + 'px';
+    $('#camTip').textContent = S.camMode === 'half' ? 'ถ่ายครึ่งซ้าย: ให้สี่เหลี่ยมดำ 4 อันอยู่ที่มุมกรอบ' : 'ถ่ายเต็มหน้า: ให้สี่เหลี่ยมดำ 4 มุมอยู่ที่มุมกรอบ';
+    el.querySelectorAll('#camSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === S.camMode));
+  };
+  layout(); window.onresize = layout;
+  $('#camSeg').onclick = e => { const b = e.target.closest('button'); if (b) { S.camMode = b.dataset.m; layout(); } };
+  $('#camX').onclick = stopCam;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1920 } } });
+    v.srcObject = stream;
+    const track = stream.getVideoTracks()[0];
+    try { await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e) {}
+  } catch (e) {
+    stopCam(); toast('เปิดกล้องในหน้าเว็บไม่ได้ ใช้กล้อง/รูปของเครื่องแทน'); return pickPhoto(t);
+  }
+  $('#camShot').onclick = async () => {
+    const track = stream && stream.getVideoTracks()[0]; if (!track) return;
+    let src = null;
+    if ('ImageCapture' in window) {
+      try { src = await Promise.race([new ImageCapture(track).takePhoto(), new Promise((_, no) => setTimeout(() => no(), 4000))]); } catch (e) { src = null; }
+    }
+    if (!src) { const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0); src = c; }
+    stopCam(); window.onresize = null;
+    handle(src);
+  };
+}
+
+go('key');
+})();
+</script>
+</body>
+</html>
