@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ระบบสแกนตรวจข้อสอบ · โรงเรียนบาลีสาธิตศึกษา</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d2433;--muted:#667085;--line:#e3e6ec;--bg:#f5f6f8;--card:#fff;--brand:#9b1c4a;--ok:#1a7f45;--bad:#c62828;--warn:#b7791f;--warnbg:#fff7e6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Sarabun,system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:16px;line-height:1.5}
+header{background:var(--brand);color:#fff;padding:14px 16px 12px}
+header h1{margin:0;font-size:20px}
+header p{margin:2px 0 0;font-size:13px;opacity:.85}
+main{max-width:900px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:17px;display:flex;align-items:center;gap:8px}
+.step{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--brand);color:#fff;font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>label{flex:1 1 140px}
+label{display:block;font-size:14px;color:var(--muted)}
+input,textarea{width:100%;font:inherit;padding:9px 10px;border:1px solid #cfd4dc;border-radius:8px;background:#fff;color:var(--ink)}
+textarea{min-height:60px;font-family:ui-monospace,monospace;font-size:14px}
+button{font:inherit;border:1px solid #cfd4dc;background:#fff;color:var(--ink);border-radius:8px;padding:9px 14px;cursor:pointer}
+button.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+button.big{width:100%;padding:14px;font-size:18px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.muted{color:var(--muted);font-size:14px}
+.keygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:4px 14px;margin-top:10px;max-height:340px;overflow:auto;border-top:1px solid var(--line);padding-top:8px}
+.krow{display:flex;align-items:center;gap:3px}
+.krow b{width:30px;text-align:right;margin-right:4px;font-size:14px}
+.chip{width:32px;height:30px;padding:0;border-radius:50%;font-size:13px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.krow.miss b{color:var(--bad)}
+.status{padding:8px 10px;border-radius:8px;font-size:14px;margin-top:8px}
+.status.ok{background:#e8f5ee;color:var(--ok)}
+.status.no{background:#fdecec;color:var(--bad)}
+.status.wn{background:var(--warnbg);color:var(--warn)}
+.score{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.score .big{font-size:40px;font-weight:700;line-height:1}
+.score .raw{font-size:18px;color:var(--muted)}
+.canvaswrap.zoom canvas{width:220%}
+.canvaswrap{overflow:auto;border:1px solid var(--line);border-radius:8px;margin:10px 0;background:#fafafa}
+canvas{display:block;width:100%;height:auto;touch-action:manipulation}
+.flags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.flag{background:var(--warnbg);color:var(--warn);border-radius:999px;padding:2px 10px;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left}
+th{font-size:13px;color:var(--muted);font-weight:600}
+td.num,th.num{text-align:right}
+.del{padding:2px 8px;font-size:13px}
+.hidden{display:none!important}
+.overlay{position:fixed;inset:0;background:rgba(255,255,255,.8);display:grid;place-items:center;font-size:18px;z-index:9}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+details summary{cursor:pointer;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <h1>ระบบสแกนตรวจข้อสอบ</h1>
+  <p>โรงเรียนบาลีสาธิตศึกษา มจร วิทยาเขตเชียงใหม่ · ใช้กับกระดาษคำตอบแบบมีจุดมุม 100 ข้อ</p>
+</header>
+<main>
+
+<section class="card" id="setup">
+  <h2><span class="step">1</span> ตั้งค่าข้อสอบและเฉลย</h2>
+  <div class="row">
+    <label>ชื่อวิชา (ไม่บังคับ)<input id="subject" placeholder="เช่น ภาษาอังกฤษ ม.3"></label>
+    <label>จำนวนข้อที่ใช้<input id="nq" type="number" inputmode="numeric" min="1" max="100" value="40"></label>
+    <label>คะแนนเต็ม<input id="full" type="number" inputmode="decimal" min="0.01" step="any" value="40"></label>
+  </div>
+  <p class="muted" style="margin:10px 0 4px">ใส่เฉลยได้ 3 วิธี: กดเลือกทีละข้อ, พิมพ์เฉลยต่อกัน หรือสแกนกระดาษเฉลยที่ฝนไว้</p>
+  <div class="row">
+    <label style="flex:3 1 260px">พิมพ์เฉลยต่อกัน (A–E หรือ 1–5)<textarea id="keytext" placeholder="เช่น ABDCE BBACD ... หรือ 12435 22134 ..."></textarea></label>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <button id="applyText">ใช้เฉลยที่พิมพ์</button>
+    <button id="scanKeyBtn">📷 สแกนกระดาษเฉลย</button>
+    <button id="clearKey">ล้างเฉลย</button>
+  </div>
+  <div id="keyStatus" class="status no"></div>
+  <div id="keygrid" class="keygrid"></div>
+</section>
+
+<section class="card">
+  <h2><span class="step">2</span> สแกนกระดาษคำตอบ</h2>
+  <button id="scanBtn" class="primary big">📷 ถ่ายกระดาษคำตอบ</button>
+  <details style="margin-top:8px"><summary>วิธีถ่ายให้อ่านได้แม่น</summary>
+    <ul class="muted" style="margin:6px 0 0;padding-left:20px">
+      <li>ให้สี่เหลี่ยมดำครบทั้ง 4 มุมอยู่ในภาพ กระดาษจะกลับหัวหรือเอียงก็ได้</li>
+      <li>วางบนพื้นเรียบ หลีกเลี่ยงไฟส่องตรงจนเกิดแสงสะท้อนเป็นวงขาว</li>
+      <li>ถ่ายให้กระดาษเต็มภาพที่สุดและชัด ไม่สั่น</li>
+    </ul>
+  </details>
+  <div id="scanMsg"></div>
+
+  <div id="result" class="hidden">
+    <div class="score" style="margin-top:12px">
+      <span class="big" id="scoreBig">0.00</span>
+      <span class="raw" id="scoreRaw"></span>
+    </div>
+    <div id="warns"></div>
+    <div id="flagBox"></div>
+    <div style="text-align:right;margin-top:8px"><button id="zoomBtn" class="del">🔍 ขยายภาพ</button></div>
+    <div class="canvaswrap" id="cwrap"><canvas id="sheet"></canvas></div>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--ok)"></span>ตอบถูก</span>
+      <span><span class="dot" style="background:var(--bad)"></span>ตอบผิด</span>
+      <span><span class="dot" style="border:2px solid var(--ok)"></span>เฉลย</span>
+      <span><span class="dot" style="background:#f6c344"></span>ควรตรวจ</span>
+      <span>แตะวงกลมเพื่อแก้คำตอบ (แตะซ้ำ = ไม่ตอบ)</span>
+    </div>
+    <div class="row" style="margin-top:12px;align-items:flex-end">
+      <label style="flex:1 1 160px">เลขที่นั่งสอบ<input id="seat" inputmode="numeric" autocomplete="off" placeholder="พิมพ์เลขที่นั่งสอบ"></label>
+      <button id="saveNext" class="primary">บันทึก &amp; ถ่ายแผ่นถัดไป</button>
+      <button id="saveOnly">บันทึก</button>
+      <button id="retake">ถ่ายใหม่</button>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2><span class="step">3</span> รายการคะแนน <span class="muted" id="count"></span></h2>
+  <p class="muted" style="margin-top:-4px">ข้อมูลอยู่ในหน้านี้เท่านั้น ปิดหรือรีเฟรชหน้าแล้วจะหาย ให้คัดลอกไปเก็บก่อน</p>
+  <table>
+    <thead><tr><th>เลขที่นั่งสอบ</th><th class="num">ถูก (ข้อ)</th><th class="num">คะแนน</th><th></th></tr></thead>
+    <tbody id="tbody"><tr><td colspan="4" class="muted">ยังไม่มีรายการ</td></tr></tbody>
+  </table>
+  <div class="row" style="margin-top:10px">
+    <button id="copyBtn" class="primary">คัดลอกไปวางใน Excel</button>
+    <button id="csvBtn">ดาวน์โหลด CSV</button>
+    <button id="clearList">ล้างรายการ</button>
+  </div>
+  <div id="copyMsg"></div>
+</section>
+
+<input type="file" id="fileSheet" accept="image/*" capture="environment" class="hidden">
+<input type="file" id="fileKey" accept="image/*" capture="environment" class="hidden">
+</main>
+<div id="busy" class="overlay hidden">กำลังตรวจ…</div>
+
+<script>
+// ===== OMR core (pure functions; no DOM) =====
+const OMR = (() => {
+  const TPL = {"markers":{"TL":[43.74,103.14],"TR":[796.68,103.14],"BL":[43.74,565.38],"BR":[796.68,565.38]},"markerSize":18,"small":[62.28,103.32],"r":6.66,"bubbles":[[[75.06,163.98],[100.62,163.98],[126.18,163.98],[151.38,163.98],[176.94,163.98]],[[75.06,182.34],[100.62,182.34],[126.18,182.34],[151.38,182.34],[176.94,182.34]],[[75.06,200.7],[100.62,200.7],[126.18,200.7],[151.38,200.7],[176.94,200.7]],[[75.06,218.7],[100.62,218.7],[126.18,218.7],[151.38,218.7],[176.94,218.7]],[[75.06,237.06],[100.62,237.06],[126.18,237.06],[151.38,237.06],[176.94,237.06]],[[75.06,255.42],[100.62,255.42],[126.18,255.42],[151.38,255.42],[176.94,255.42]],[[75.06,273.42],[100.62,273.42],[126.18,273.42],[151.38,273.42],[176.94,273.42]],[[75.06,291.78],[100.62,291.78],[126.18,291.78],[151.38,291.78],[176.94,291.78]],[[75.06,310.14],[100.62,310.14],[126.18,310.14],[151.38,310.14],[176.94,310.14]],[[75.06,328.14],[100.62,328.14],[126.18,328.14],[151.38,328.14],[176.94,328.14]],[[75.06,346.5],[100.62,346.5],[126.18,346.5],[151.38,346.5],[176.94,346.5]],[[75.06,364.86],[100.62,364.86],[126.18,364.86],[151.38,364.86],[176.94,364.86]],[[75.06,382.86],[100.62,382.86],[126.18,382.86],[151.38,382.86],[176.94,382.86]],[[75.06,401.22],[100.62,401.22],[126.18,401.22],[151.38,401.22],[176.94,401.22]],[[75.06,419.58],[100.62,419.58],[126.18,419.58],[151.38,419.58],[176.94,419.58]],[[75.06,437.58],[100.62,437.58],[126.18,437.58],[151.38,437.58],[176.94,437.58]],[[75.06,455.94],[100.62,455.94],[126.18,455.94],[151.38,455.94],[176.94,455.94]],[[75.06,474.3],[100.62,474.3],[126.18,474.3],[151.38,474.3],[176.94,474.3]],[[75.06,492.3],[100.62,492.3],[126.18,492.3],[151.38,492.3],[176.94,492.3]],[[75.06,510.66],[100.62,510.66],[126.18,510.66],[151.38,510.66],[176.94,510.66]],[[229.5,163.98],[255.06,163.98],[280.26,163.98],[305.82,163.98],[331.38,163.98]],[[229.5,182.34],[255.06,182.34],[280.26,182.34],[305.82,182.34],[331.38,182.34]],[[229.5,200.7],[255.06,200.7],[280.26,200.7],[305.82,200.7],[331.38,200.7]],[[229.5,218.7],[255.06,218.7],[280.26,218.7],[305.82,218.7],[331.38,218.7]],[[229.5,237.06],[255.06,237.06],[280.26,237.06],[305.82,237.06],[331.38,237.06]],[[229.5,255.42],[255.06,255.42],[280.26,255.42],[305.82,255.42],[331.38,255.42]],[[229.5,273.42],[255.06,273.42],[280.26,273.42],[305.82,273.42],[331.38,273.42]],[[229.5,291.78],[255.06,291.78],[280.26,291.78],[305.82,291.78],[331.38,291.78]],[[229.5,310.14],[255.06,310.14],[280.26,310.14],[305.82,310.14],[331.38,310.14]],[[229.5,328.14],[255.06,328.14],[280.26,328.14],[305.82,328.14],[331.38,328.14]],[[229.5,346.5],[255.06,346.5],[280.26,346.5],[305.82,346.5],[331.38,346.5]],[[229.5,364.86],[255.06,364.86],[280.26,364.86],[305.82,364.86],[331.38,364.86]],[[229.5,382.86],[255.06,382.86],[280.26,382.86],[305.82,382.86],[331.38,382.86]],[[229.5,401.22],[255.06,401.22],[280.26,401.22],[305.82,401.22],[331.38,401.22]],[[229.5,419.58],[255.06,419.58],[280.26,419.58],[305.82,419.58],[331.38,419.58]],[[229.5,437.58],[255.06,437.58],[280.26,437.58],[305.82,437.58],[331.38,437.58]],[[229.5,455.94],[255.06,455.94],[280.26,455.94],[305.82,455.94],[331.38,455.94]],[[229.5,474.3],[255.06,474.3],[280.26,474.3],[305.82,474.3],[331.38,474.3]],[[229.5,492.3],[255.06,492.3],[280.26,492.3],[305.82,492.3],[331.38,492.3]],[[229.5,510.66],[255.06,510.66],[280.26,510.66],[305.82,510.66],[331.38,510.66]],[[383.58,163.98],[409.14,163.98],[434.7,163.98],[459.9,163.98],[485.46,163.98]],[[383.58,182.34],[409.14,182.34],[434.7,182.34],[459.9,182.34],[485.46,182.34]],[[383.58,200.7],[409.14,200.7],[434.7,200.7],[459.9,200.7],[485.46,200.7]],[[383.58,218.7],[409.14,218.7],[434.7,218.7],[459.9,218.7],[485.46,218.7]],[[383.58,237.06],[409.14,237.06],[434.7,237.06],[459.9,237.06],[485.46,237.06]],[[383.58,255.42],[409.14,255.42],[434.7,255.42],[459.9,255.42],[485.46,255.42]],[[383.58,273.42],[409.14,273.42],[434.7,273.42],[459.9,273.42],[485.46,273.42]],[[383.58,291.78],[409.14,291.78],[434.7,291.78],[459.9,291.78],[485.46,291.78]],[[383.58,310.14],[409.14,310.14],[434.7,310.14],[459.9,310.14],[485.46,310.14]],[[383.58,328.14],[409.14,328.14],[434.7,328.14],[459.9,328.14],[485.46,328.14]],[[383.58,346.5],[409.14,346.5],[434.7,346.5],[459.9,346.5],[485.46,346.5]],[[383.58,364.86],[409.14,364.86],[434.7,364.86],[459.9,364.86],[485.46,364.86]],[[383.58,382.86],[409.14,382.86],[434.7,382.86],[459.9,382.86],[485.46,382.86]],[[383.58,401.22],[409.14,401.22],[434.7,401.22],[459.9,401.22],[485.46,401.22]],[[383.58,419.58],[409.14,419.58],[434.7,419.58],[459.9,419.58],[485.46,419.58]],[[383.58,437.58],[409.14,437.58],[434.7,437.58],[459.9,437.58],[485.46,437.58]],[[383.58,455.94],[409.14,455.94],[434.7,455.94],[459.9,455.94],[485.46,455.94]],[[383.58,474.3],[409.14,474.3],[434.7,474.3],[459.9,474.3],[485.46,474.3]],[[383.58,492.3],[409.14,492.3],[434.7,492.3],[459.9,492.3],[485.46,492.3]],[[383.58,510.66],[409.14,510.66],[434.7,510.66],[459.9,510.66],[485.46,510.66]],[[538.02,163.98],[563.22,163.98],[588.78,163.98],[614.34,163.98],[639.54,163.98]],[[538.02,182.34],[563.22,182.34],[588.78,182.34],[614.34,182.34],[639.54,182.34]],[[538.02,200.7],[563.22,200.7],[588.78,200.7],[614.34,200.7],[639.54,200.7]],[[538.02,218.7],[563.22,218.7],[588.78,218.7],[614.34,218.7],[639.54,218.7]],[[538.02,237.06],[563.22,237.06],[588.78,237.06],[614.34,237.06],[639.54,237.06]],[[538.02,255.42],[563.22,255.42],[588.78,255.42],[614.34,255.42],[639.54,255.42]],[[538.02,273.42],[563.22,273.42],[588.78,273.42],[614.34,273.42],[639.54,273.42]],[[538.02,291.78],[563.22,291.78],[588.78,291.78],[614.34,291.78],[639.54,291.78]],[[538.02,310.14],[563.22,310.14],[588.78,310.14],[614.34,310.14],[639.54,310.14]],[[538.02,328.14],[563.22,328.14],[588.78,328.14],[614.34,328.14],[639.54,328.14]],[[538.02,346.5],[563.22,346.5],[588.78,346.5],[614.34,346.5],[639.54,346.5]],[[538.02,364.86],[563.22,364.86],[588.78,364.86],[614.34,364.86],[639.54,364.86]],[[538.02,382.86],[563.22,382.86],[588.78,382.86],[614.34,382.86],[639.54,382.86]],[[538.02,401.22],[563.22,401.22],[588.78,401.22],[614.34,401.22],[639.54,401.22]],[[538.02,419.58],[563.22,419.58],[588.78,419.58],[614.34,419.58],[639.54,419.58]],[[538.02,437.58],[563.22,437.58],[588.78,437.58],[614.34,437.58],[639.54,437.58]],[[538.02,455.94],[563.22,455.94],[588.78,455.94],[614.34,455.94],[639.54,455.94]],[[538.02,474.3],[563.22,474.3],[588.78,474.3],[614.34,474.3],[639.54,474.3]],[[538.02,492.3],[563.22,492.3],[588.78,492.3],[614.34,492.3],[639.54,492.3]],[[538.02,510.66],[563.22,510.66],[588.78,510.66],[614.34,510.66],[639.54,510.66]],[[692.1,163.98],[717.66,163.98],[742.86,163.98],[768.42,163.98],[793.98,163.98]],[[692.1,182.34],[717.66,182.34],[742.86,182.34],[768.42,182.34],[793.98,182.34]],[[692.1,200.7],[717.66,200.7],[742.86,200.7],[768.42,200.7],[793.98,200.7]],[[692.1,218.7],[717.66,218.7],[742.86,218.7],[768.42,218.7],[793.98,218.7]],[[692.1,237.06],[717.66,237.06],[742.86,237.06],[768.42,237.06],[793.98,237.06]],[[692.1,255.42],[717.66,255.42],[742.86,255.42],[768.42,255.42],[793.98,255.42]],[[692.1,273.42],[717.66,273.42],[742.86,273.42],[768.42,273.42],[793.98,273.42]],[[692.1,291.78],[717.66,291.78],[742.86,291.78],[768.42,291.78],[793.98,291.78]],[[692.1,310.14],[717.66,310.14],[742.86,310.14],[768.42,310.14],[793.98,310.14]],[[692.1,328.14],[717.66,328.14],[742.86,328.14],[768.42,328.14],[793.98,328.14]],[[692.1,346.5],[717.66,346.5],[742.86,346.5],[768.42,346.5],[793.98,346.5]],[[692.1,364.86],[717.66,364.86],[742.86,364.86],[768.42,364.86],[793.98,364.86]],[[692.1,382.86],[717.66,382.86],[742.86,382.86],[768.42,382.86],[793.98,382.86]],[[692.1,401.22],[717.66,401.22],[742.86,401.22],[768.42,401.22],[793.98,401.22]],[[692.1,419.58],[717.66,419.58],[742.86,419.58],[768.42,419.58],[793.98,419.58]],[[692.1,437.58],[717.66,437.58],[742.86,437.58],[768.42,437.58],[793.98,437.58]],[[692.1,455.94],[717.66,455.94],[742.86,455.94],[768.42,455.94],[793.98,455.94]],[[692.1,474.3],[717.66,474.3],[742.86,474.3],[768.42,474.3],[793.98,474.3]],[[692.1,492.3],[717.66,492.3],[742.86,492.3],[768.42,492.3],[793.98,492.3]],[[692.1,510.66],[717.66,510.66],[742.86,510.66],[768.42,510.66],[793.98,510.66]]],"page":[841.8,595.2]};
+  const OPT = ['A', 'B', 'C', 'D', 'E'];
+
+  // ---------- linear algebra ----------
+  function solve(A, b) { // Gaussian elimination, A n×n
+    const n = b.length, M = A.map((r, i) => [...r, b[i]]);
+    for (let c = 0; c < n; c++) {
+      let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+      [M[c], M[p]] = [M[p], M[c]];
+      if (Math.abs(M[c][c]) < 1e-12) return null;
+      for (let r = 0; r < n; r++) if (r !== c) {
+        const f = M[r][c] / M[c][c];
+        for (let k = c; k <= n; k++) M[r][k] -= f * M[c][k];
+      }
+    }
+    return M.map((r, i) => r[n] / r[i]);
+  }
+  function homography(src, dst) { // maps src[i] -> dst[i]
+    const A = [], b = [];
+    for (let i = 0; i < 4; i++) {
+      const [x, y] = src[i], [u, v] = dst[i];
+      A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
+      A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v);
+    }
+    const h = solve(A, b); if (!h) return null;
+    return [...h, 1];
+  }
+  function apply(H, x, y) {
+    const w = H[6] * x + H[7] * y + H[8];
+    return [(H[0] * x + H[1] * y + H[2]) / w, (H[3] * x + H[4] * y + H[5]) / w];
+  }
+
+  // ---------- image helpers ----------
+  function sample(img, x, y) { // bilinear gray
+    const { w, h, g } = img;
+    if (x < 0 || y < 0 || x > w - 2 || y > h - 2) return 255;
+    const x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, i = y0 * w + x0;
+    return (g[i] * (1 - fx) + g[i + 1] * fx) * (1 - fy) + (g[i + w] * (1 - fx) + g[i + w + 1] * fx) * fy;
+  }
+
+  // adaptive threshold + connected components -> square-like solid blobs
+  function findSquares(img) {
+    const { w, h, g } = img;
+    const I = new Float64Array((w + 1) * (h + 1));
+    for (let y = 0; y < h; y++) {
+      let s = 0;
+      for (let x = 0; x < w; x++) { s += g[y * w + x]; I[(y + 1) * (w + 1) + x + 1] = I[y * (w + 1) + x + 1] + s; }
+    }
+    const R = Math.max(8, Math.round(Math.min(w, h) / 12));
+    const bin = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) {
+      const y0 = Math.max(0, y - R), y1 = Math.min(h, y + R + 1);
+      for (let x = 0; x < w; x++) {
+        const x0 = Math.max(0, x - R), x1 = Math.min(w, x + R + 1);
+        const m = (I[y1 * (w + 1) + x1] - I[y0 * (w + 1) + x1] - I[y1 * (w + 1) + x0] + I[y0 * (w + 1) + x0]) / ((x1 - x0) * (y1 - y0));
+        bin[y * w + x] = g[y * w + x] < m * 0.6 && g[y * w + x] < 150 ? 1 : 0;
+      }
+    }
+    // connected components (4-neighbour, iterative)
+    const lab = new Int32Array(w * h), stack = new Int32Array(w * h);
+    const comps = []; let next = 1;
+    const minA = (Math.min(w, h) * 0.004) ** 2, maxA = (Math.min(w, h) * 0.08) ** 2;
+    for (let p = 0; p < w * h; p++) {
+      if (!bin[p] || lab[p]) continue;
+      let sp = 0; stack[sp++] = p; lab[p] = next;
+      let n = 0, sx = 0, sy = 0, minx = w, maxx = 0, miny = h, maxy = 0;
+      const pts = [];
+      while (sp) {
+        const q = stack[--sp], qx = q % w, qy = (q / w) | 0;
+        n++; sx += qx; sy += qy;
+        if (qx < minx) minx = qx; if (qx > maxx) maxx = qx; if (qy < miny) miny = qy; if (qy > maxy) maxy = qy;
+        if (n < 40000) pts.push(q);
+        if (qx > 0 && bin[q - 1] && !lab[q - 1]) { lab[q - 1] = next; stack[sp++] = q - 1; }
+        if (qx < w - 1 && bin[q + 1] && !lab[q + 1]) { lab[q + 1] = next; stack[sp++] = q + 1; }
+        if (qy > 0 && bin[q - w] && !lab[q - w]) { lab[q - w] = next; stack[sp++] = q - w; }
+        if (qy < h - 1 && bin[q + w] && !lab[q + w]) { lab[q + w] = next; stack[sp++] = q + w; }
+      }
+      next++;
+      if (n < minA || n > maxA) continue;
+      const bw = maxx - minx + 1, bh = maxy - miny + 1;
+      if (bw / bh > 2.2 || bh / bw > 2.2) continue;
+      const cx = sx / n, cy = sy / n;
+      let md = 0;
+      for (const q of pts) { const dx = q % w - cx, dy = ((q / w) | 0) - cy, d = dx * dx + dy * dy; if (d > md) md = d; }
+      const ratio = Math.sqrt(md) / Math.sqrt(n); // square ≈ .707, disk ≈ .564
+      const fillBox = n / (bw * bh);
+      if (ratio < 0.58 || ratio > 0.9 || fillBox < 0.45) continue;
+      comps.push({ x: cx, y: cy, size: Math.sqrt(n), n, ratio, sq: ratio >= 0.675 && ratio <= 0.86 });
+    }
+    return comps;
+  }
+
+  // printed bubble outlines must be where the template says
+  function checkRings(img, H) {
+    const r = TPL.r; let good = 0, tot = 0;
+    for (let q = 0; q < 100; q += 3) for (let o = 0; o < 5; o += 2) {
+      const [bx, by] = TPL.bubbles[q][o];
+      let ring = 0, out = 0;
+      for (let k = 0; k < 16; k++) {
+        const a = k * Math.PI / 8, c = Math.cos(a), s = Math.sin(a);
+        ring += Math.min(...[0.92, 1, 1.08].map(f => sample(img, ...apply(H, bx + c * r * f, by + s * r * f))));
+        out += sample(img, ...apply(H, bx + c * r * 1.35, by + s * r * 1.35));
+      }
+      tot++; if (out / 16 - ring / 16 > 12) good++;
+    }
+    return good / tot > 0.5;
+  }
+
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+  function locate(img) {
+    const cands = findSquares(img);
+    const sqs = cands.filter(c => c.sq);
+    if (sqs.length < 4) return { error: 'หาสี่เหลี่ยมมุมกระดาษไม่ครบ 4 มุม' };
+    const big = sqs.slice().sort((a, b) => b.n - a.n).slice(0, 24);
+    const AR = (TPL.markers.TR[0] - TPL.markers.TL[0]) / (TPL.markers.BL[1] - TPL.markers.TL[1]);
+    let best = null;
+    for (let i = 0; i < big.length; i++) for (let j = i + 1; j < big.length; j++)
+      for (let k = j + 1; k < big.length; k++) for (let l = k + 1; l < big.length; l++) {
+        const s = [big[i], big[j], big[k], big[l]];
+        const sz = s.map(c => c.size), mx = Math.max(...sz), mn = Math.min(...sz);
+        if (mx / mn > 1.6) continue;
+        // order around centroid
+        const cx = s.reduce((a, c) => a + c.x, 0) / 4, cy = s.reduce((a, c) => a + c.y, 0) / 4;
+        const o = s.slice().sort((a, b) => Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx));
+        const e = [dist(o[0], o[1]), dist(o[1], o[2]), dist(o[2], o[3]), dist(o[3], o[0])];
+        const L1 = (e[0] + e[2]) / 2, L2 = (e[1] + e[3]) / 2;
+        const ar = Math.max(L1, L2) / Math.min(L1, L2);
+        if (Math.abs(ar - AR) / AR > 0.35) continue;
+        if (Math.max(e[0], e[2]) / Math.min(e[0], e[2]) > 1.8 || Math.max(e[1], e[3]) / Math.min(e[1], e[3]) > 1.8) continue;
+        let badAng = false;
+        for (let a = 0; a < 4; a++) {
+          const P = o[(a + 3) % 4], C = o[a], N = o[(a + 1) % 4];
+          const v1x = P.x - C.x, v1y = P.y - C.y, v2x = N.x - C.x, v2y = N.y - C.y;
+          const cos = (v1x * v2x + v1y * v2y) / (Math.hypot(v1x, v1y) * Math.hypot(v2x, v2y));
+          if (Math.abs(cos) > 0.6) badAng = true;
+        }
+        if (badAng) continue;
+        const span = Math.max(L1, L2), msz = sz.reduce((a, b) => a + b) / 4;
+        const relSize = msz / span, expect = TPL.markerSize / (TPL.markers.TR[0] - TPL.markers.TL[0]);
+        if (relSize < expect * 0.5 || relSize > expect * 2) continue;
+        const score = span * (1 - Math.abs(ar - AR) / AR) * (mn / mx);
+        if (!best || score > best.score) best = { score, o, msz, span };
+      }
+    if (!best) return { error: 'หาสี่เหลี่ยมมุมกระดาษไม่ครบ 4 มุม' };
+    const quad = best.o;
+    // orientation mark: small square near one corner
+    let tlIdx = -1, warn = null;
+    let bestSmall = Infinity;
+    for (const c of cands) {
+      if (quad.includes(c)) continue;
+      const rs = c.size / best.msz;
+      if (rs < 0.3 || rs > 0.75) continue;
+      quad.forEach((q, qi) => {
+        const d = dist(c, q) / best.msz;
+        if (d > 0.6 && d < 1.8 && d < bestSmall) { bestSmall = d; tlIdx = qi; }
+      });
+    }
+    if (tlIdx < 0) { // fallback: assume top-left in photo
+      warn = 'ไม่พบจุดเล็กบอกทิศ ระบบเดาว่ากระดาษไม่กลับหัว';
+      tlIdx = quad.reduce((bi, q, i, a) => (q.x + q.y < a[bi].x + a[bi].y ? i : bi), 0);
+    }
+    const TL = quad[tlIdx];
+    const others = quad.filter((_, i) => i !== tlIdx);
+    others.sort((a, b) => dist(TL, b) - dist(TL, a));
+    const BR = others[0];
+    const [p, q] = [others[1], others[2]];
+    const TR = dist(TL, p) > dist(TL, q) ? p : q, BL = TR === p ? q : p;
+    const M = TPL.markers;
+    const H = homography([M.TL, M.TR, M.BR, M.BL], [[TL.x, TL.y], [TR.x, TR.y], [BR.x, BR.y], [BL.x, BL.y]]);
+    if (!H) return { error: 'คำนวณตำแหน่งกระดาษไม่ได้' };
+    if (!checkRings(img, H)) return { error: 'ตำแหน่งวงกลมไม่ตรงกับแบบกระดาษคำตอบ (ใช้กระดาษแบบที่มีจุดมุมหรือไม่?)' };
+    return { H, corners: { TL, TR, BR, BL }, warn };
+  }
+
+  // measure darkness of each bubble
+  function measure(img, H) {
+    const r = TPL.r, pts = [];
+    for (let dy = -0.62; dy <= 0.621; dy += 0.155) for (let dx = -0.62; dx <= 0.621; dx += 0.155)
+      if (dx * dx + dy * dy <= 0.62 * 0.62) pts.push([dx * r, dy * r]);
+    const ref = [];
+    for (const sx of [-1, 1]) for (const k of [1.45, 1.6, 1.75]) for (const vy of [-0.3, 0, 0.3]) ref.push([sx * k * r, vy * r]);
+    return TPL.bubbles.map(q => q.map(([bx, by]) => {
+      let s = 0, sat = 0;
+      for (const [dx, dy] of pts) { const [x, y] = apply(H, bx + dx, by + dy); const v = sample(img, x, y); s += v; if (v >= 250) sat++; }
+      const inner = s / pts.length;
+      const rv = ref.map(([dx, dy]) => sample(img, ...apply(H, bx + dx, by + dy))).sort((a, b) => a - b);
+      const white = Math.max(60, rv[Math.floor(rv.length * 0.7)]);
+      return { d: Math.max(0, Math.min(1, 1 - inner / white)), glare: sat / pts.length > 0.3 };
+    }));
+  }
+
+  // decide answers for questions 0..nQ-1
+  function decide(m, nQ) {
+    const ds = [];
+    for (let q = 0; q < nQ; q++) for (const b of m[q]) ds.push(b.d);
+    ds.sort((a, b) => a - b);
+    const pct = p => ds[Math.min(ds.length - 1, Math.floor(ds.length * p))];
+    const base = pct(0.5);
+    let top = pct(0.97);
+    const rowMax = [];
+    for (let q = 0; q < nQ; q++) rowMax.push(Math.max(...m[q].map(b => b.d)));
+    rowMax.sort((a, b) => a - b);
+    top = Math.max(top, rowMax[Math.floor(rowMax.length * 0.75)]);
+    const gap = top - base;
+    const blankSheet = gap < 0.15;
+    const mid = base + Math.max(0.12, gap * 0.45);
+    const lowAmb = base + Math.max(0.08, gap * 0.25);
+    let glareCount = 0;
+    const res = [];
+    for (let q = 0; q < nQ; q++) {
+      const row = m[q];
+      const marked = [], amb = [];
+      row.forEach((b, i) => { if (!blankSheet && b.d >= mid) marked.push(i); else if (!blankSheet && b.d >= lowAmb) amb.push(i); });
+      const glare = row.some(b => b.glare);
+      if (glare) glareCount++;
+      let ans = null, flag = null;
+      if (marked.length === 1) { ans = marked[0]; if (amb.length) flag = 'มีรอยฝนจางอีกวง'; }
+      else if (marked.length > 1) {
+        const srt = marked.slice().sort((a, b) => row[b].d - row[a].d);
+        flag = 'ฝนมากกว่า 1 วง';
+        if (row[srt[0]].d - row[srt[1]].d > gap * 0.35) { ans = srt[0]; flag = 'มีรอยฝนอื่นในข้อนี้'; }
+      } else if (amb.length) { flag = 'ฝนจาง/ไม่ชัด'; }
+      else flag = 'ไม่ได้ฝน';
+      if (glare && !ans && ans !== 0) flag = 'แสงสะท้อน ' + (flag || '');
+      res.push({ ans, flag, glare, d: row.map(b => +b.d.toFixed(3)) });
+    }
+    return { res, base, top, blankSheet, glareCount };
+  }
+
+  // rectified picture of the sheet (template space, scale px/pt)
+  function rectify(img, H, scale, out) {
+    const W = Math.round(TPL.page[0] * scale), Ht = Math.round(TPL.page[1] * scale);
+    const data = out || new Uint8ClampedArray(W * Ht * 4);
+    for (let y = 0; y < Ht; y++) for (let x = 0; x < W; x++) {
+      const [ix, iy] = apply(H, x / scale, y / scale);
+      const v = sample(img, ix, iy), i = (y * W + x) * 4;
+      data[i] = data[i + 1] = data[i + 2] = v; data[i + 3] = 255;
+    }
+    return { W, H: Ht, data };
+  }
+
+  function process(img, nQ) {
+    const loc = locate(img);
+    if (loc.error) return loc;
+    const m = measure(img, loc.H);
+    const dec = decide(m, nQ);
+    const warns = [];
+    if (loc.warn) warns.push(loc.warn);
+    if (dec.glareCount > 0 && dec.glareCount < nQ * 0.6) warns.push(`มีแสงสะท้อนใน ${dec.glareCount} ข้อ ควรถ่ายใหม่`);
+    if (dec.blankSheet) warns.push('ไม่พบรอยฝนในกระดาษแผ่นนี้');
+    return { H: loc.H, corners: loc.corners, answers: dec.res, warns, base: dec.base, top: dec.top };
+  }
+
+  return { TPL, OPT, process, rectify, apply, homography, locate };
+})();
+
+
+</script>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const OPT = OMR.OPT, TPL = OMR.TPL;
+let key = new Array(100).fill(null);
+let current = null;   // {answers, H, img, picture}
+let results = [];     // {seat, correct, score, nQ, full}
+const SCALE = 1.5;
+
+const nQ = () => Math.max(1, Math.min(100, parseInt($('nq').value) || 1));
+const full = () => Math.max(0.01, parseFloat($('full').value) || 1);
+
+// ---------- answer key ----------
+function renderKey() {
+  const n = nQ(); let html = '';
+  for (let q = 0; q < n; q++) {
+    html += `<div class="krow${key[q] === null ? ' miss' : ''}"><b>${q + 1}</b>` +
+      OPT.map((o, i) => `<button class="chip${key[q] === i ? ' on' : ''}" data-q="${q}" data-o="${i}">${o}</button>`).join('') + '</div>';
+  }
+  $('keygrid').innerHTML = html;
+  updateKeyStatus();
+}
+function updateKeyStatus() {
+  const n = nQ(), miss = [];
+  for (let q = 0; q < n; q++) if (key[q] === null) miss.push(q + 1);
+  const st = $('keyStatus');
+  if (!miss.length) { st.className = 'status ok'; st.textContent = `ใส่เฉลยครบ ${n} ข้อแล้ว · คะแนนเต็ม ${fmt(full())}`; }
+  else { st.className = 'status no'; st.textContent = `ยังไม่ใส่เฉลย ${miss.length} ข้อ: ${miss.slice(0, 15).join(', ')}${miss.length > 15 ? ' …' : ''}`; }
+  $('scanBtn').disabled = miss.length > 0;
+}
+$('keygrid').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  const q = +b.dataset.q, o = +b.dataset.o;
+  key[q] = key[q] === o ? null : o;
+  const row = b.parentElement;
+  row.querySelectorAll('.chip').forEach((c, i) => c.classList.toggle('on', key[q] === i));
+  row.classList.toggle('miss', key[q] === null);
+  updateKeyStatus(); if (current) showResult();
+});
+$('nq').addEventListener('change', () => { $('nq').value = nQ(); renderKey(); if (current) { current.answers = null; rescoreCurrent(); } });
+$('full').addEventListener('change', () => { updateKeyStatus(); if (current) showResult(); });
+$('applyText').onclick = () => {
+  const s = $('keytext').value.toUpperCase().replace(/[^A-E1-5]/g, '');
+  if (!s) return;
+  const n = Math.min(100, s.length);
+  for (let q = 0; q < n; q++) { const c = s[q]; key[q] = /[1-5]/.test(c) ? +c - 1 : c.charCodeAt(0) - 65; }
+  if (s.length !== nQ()) { $('nq').value = n; }
+  renderKey();
+};
+$('clearKey').onclick = () => { if (confirm('ล้างเฉลยทั้งหมด?')) { key.fill(null); renderKey(); } };
+
+// ---------- image loading ----------
+async function loadGray(file) {
+  let bmp;
+  try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+  catch (e) {
+    bmp = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = URL.createObjectURL(file); });
+  }
+  const W0 = bmp.width, H0 = bmp.height, s = Math.min(1, 2000 / Math.max(W0, H0));
+  const w = Math.round(W0 * s), h = Math.round(H0 * s);
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(bmp, 0, 0, w, h);
+  const d = cx.getImageData(0, 0, w, h).data, g = new Uint8Array(w * h);
+  for (let i = 0, j = 0; i < g.length; i++, j += 4) g[i] = (d[j] * 77 + d[j + 1] * 150 + d[j + 2] * 29) >> 8;
+  return { w, h, g };
+}
+const busy = on => $('busy').classList.toggle('hidden', !on);
+const nextFrame = () => new Promise(r => setTimeout(r, 30));
+
+// ---------- scan key sheet ----------
+$('scanKeyBtn').onclick = () => { $('fileKey').value = ''; $('fileKey').click(); };
+$('fileKey').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  busy(true); await nextFrame();
+  try {
+    const img = await loadGray(f), r = OMR.process(img, nQ());
+    if (r.error) { alert('อ่านกระดาษเฉลยไม่ได้: ' + r.error); return; }
+    const bad = [];
+    r.answers.forEach((a, q) => { if (a.ans !== null && !a.flag) key[q] = a.ans; else { key[q] = a.ans; bad.push(q + 1); } });
+    renderKey();
+    alert(bad.length ? `อ่านเฉลยแล้ว แต่ข้อ ${bad.join(', ')} ไม่ชัด กรุณาตรวจ/แก้ในตารางเฉลย` : `อ่านเฉลยครบ ${nQ()} ข้อ กรุณาตรวจทานในตารางอีกครั้ง`);
+  } catch (err) { alert('เกิดข้อผิดพลาด: ' + err.message); }
+  finally { busy(false); }
+};
+
+// ---------- scan answer sheet ----------
+function openCamera() { $('fileSheet').value = ''; $('fileSheet').click(); }
+$('scanBtn').onclick = openCamera;
+$('retake').onclick = openCamera;
+$('fileSheet').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  busy(true); await nextFrame();
+  try {
+    const img = await loadGray(f);
+    const r = OMR.process(img, nQ());
+    if (r.error) {
+      $('scanMsg').innerHTML = `<div class="status no">❌ ${r.error} — กรุณาถ่ายใหม่ให้เห็นสี่เหลี่ยมดำครบ 4 มุม</div>`;
+      $('result').classList.add('hidden'); current = null; return;
+    }
+    $('scanMsg').innerHTML = '';
+    current = { img, H: r.H, answers: r.answers.map(a => ({ ...a, edited: false })), warns: r.warns };
+    current.picture = OMR.rectify(img, r.H, SCALE);
+    $('seat').value = '';
+    showResult();
+    $('result').classList.remove('hidden');
+    $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (err) { $('scanMsg').innerHTML = `<div class="status no">เกิดข้อผิดพลาด: ${err.message}</div>`; }
+  finally { busy(false); }
+};
+function rescoreCurrent() {
+  if (!current) return;
+  const r = OMR.process(current.img, nQ());
+  if (!r.error) current.answers = r.answers.map(a => ({ ...a, edited: false }));
+  showResult();
+}
+
+function tally() {
+  const n = Math.min(nQ(), current.answers.length); let correct = 0;
+  for (let q = 0; q < n; q++) if (current.answers[q].ans !== null && current.answers[q].ans === key[q]) correct++;
+  return { correct, n, score: correct / n * full() };
+}
+const fmt = v => (Math.round(v * 100) / 100).toFixed(2);
+
+function showResult() {
+  const t = tally();
+  $('scoreBig').textContent = `${fmt(t.score)} / ${fmt(full())}`;
+  $('scoreRaw').textContent = `ถูก ${t.correct} จาก ${t.n} ข้อ`;
+  $('warns').innerHTML = current.warns.map(w => `<div class="status wn">⚠️ ${w}</div>`).join('');
+  const fl = [];
+  current.answers.slice(0, t.n).forEach((a, q) => { if (a.flag && !a.edited) fl.push(`<span class="flag">ข้อ ${q + 1}: ${a.flag}</span>`); });
+  $('flagBox').innerHTML = fl.length ? `<div class="muted" style="margin-top:8px">ข้อที่ควรตรวจด้วยตา (${fl.length})</div><div class="flags">${fl.join('')}</div>` : '';
+  draw();
+}
+
+function draw() {
+  const P = current.picture, cv = $('sheet');
+  cv.width = P.W; cv.height = P.H;
+  const cx = cv.getContext('2d');
+  cx.putImageData(new ImageData(P.data, P.W, P.H), 0, 0);
+  const r = TPL.r * SCALE, n = Math.min(nQ(), 100);
+  cx.lineWidth = 3;
+  for (let q = 0; q < n; q++) {
+    const a = current.answers[q], row = TPL.bubbles[q];
+    if (a.flag && !a.edited) {
+      const x0 = row[0][0] * SCALE - r * 1.5, x1 = row[4][0] * SCALE + r * 1.5, y = row[0][1] * SCALE;
+      cx.fillStyle = 'rgba(246,195,68,.35)'; cx.fillRect(x0, y - r * 1.35, x1 - x0, r * 2.7);
+    }
+    if (key[q] !== null) {
+      const [x, y] = row[key[q]];
+      cx.strokeStyle = '#1a7f45'; cx.beginPath(); cx.arc(x * SCALE, y * SCALE, r * 1.25, 0, 7); cx.stroke();
+    }
+    if (a.ans !== null) {
+      const [x, y] = row[a.ans];
+      cx.fillStyle = a.ans === key[q] ? 'rgba(26,127,69,.55)' : 'rgba(198,40,40,.55)';
+      cx.beginPath(); cx.arc(x * SCALE, y * SCALE, r * 1.05, 0, 7); cx.fill();
+    }
+  }
+  // grey out unused questions
+  if (n < 100) {
+    cx.fillStyle = 'rgba(255,255,255,.6)';
+    for (let q = n; q < 100; q++) {
+      const row = TPL.bubbles[q];
+      cx.fillRect(row[0][0] * SCALE - r * 1.6, row[0][1] * SCALE - r * 1.35, (row[4][0] - row[0][0]) * SCALE + r * 3.2, r * 2.7);
+    }
+  }
+}
+
+$('zoomBtn').onclick = () => { const z = $('cwrap').classList.toggle('zoom'); $('zoomBtn').textContent = z ? '🔍 ย่อภาพ' : '🔍 ขยายภาพ'; };
+$('sheet').addEventListener('click', e => {
+  if (!current) return;
+  const cv = $('sheet'), b = cv.getBoundingClientRect();
+  const x = (e.clientX - b.left) / b.width * cv.width / SCALE, y = (e.clientY - b.top) / b.height * cv.height / SCALE;
+  let best = null, bd = TPL.r * 1.5;
+  for (let q = 0; q < nQ(); q++) TPL.bubbles[q].forEach(([bx, by], o) => { const d = Math.hypot(bx - x, by - y); if (d < bd) { bd = d; best = [q, o]; } });
+  if (!best) return;
+  const [q, o] = best, a = current.answers[q];
+  a.ans = a.ans === o ? null : o; a.edited = true;
+  showResult();
+});
+
+// ---------- results list ----------
+function save() {
+  if (!current) return false;
+  const seat = $('seat').value.trim();
+  if (!seat) { alert('กรุณาพิมพ์เลขที่นั่งสอบก่อนบันทึก'); $('seat').focus(); return false; }
+  const t = tally();
+  const rec = { seat, correct: t.correct, n: t.n, score: t.score };
+  const i = results.findIndex(x => x.seat === seat);
+  if (i >= 0) { if (!confirm(`เลขที่นั่งสอบ ${seat} มีอยู่แล้ว (${fmt(results[i].score)} คะแนน) ต้องการแทนที่หรือไม่?`)) return false; results[i] = rec; }
+  else results.push(rec);
+  renderList();
+  current = null; $('result').classList.add('hidden');
+  return true;
+}
+$('saveOnly').onclick = save;
+$('saveNext').onclick = () => { if (save()) openCamera(); };
+$('seat').addEventListener('keydown', e => { if (e.key === 'Enter') $('saveNext').click(); });
+
+function renderList() {
+  const sorted = results.slice().sort((a, b) => a.seat.localeCompare(b.seat, 'th', { numeric: true }));
+  $('count').textContent = results.length ? `(${results.length} คน)` : '';
+  $('tbody').innerHTML = sorted.length ? sorted.map(r =>
+    `<tr><td>${esc(r.seat)}</td><td class="num">${r.correct}/${r.n}</td><td class="num"><b>${fmt(r.score)}</b></td><td class="num"><button class="del" data-seat="${esc(r.seat)}">ลบ</button></td></tr>`).join('')
+    : '<tr><td colspan="4" class="muted">ยังไม่มีรายการ</td></tr>';
+}
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+$('tbody').addEventListener('click', e => {
+  const b = e.target.closest('.del'); if (!b) return;
+  if (confirm(`ลบเลขที่นั่งสอบ ${b.dataset.seat}?`)) { results = results.filter(r => r.seat !== b.dataset.seat); renderList(); }
+});
+function table(sep) {
+  const sorted = results.slice().sort((a, b) => a.seat.localeCompare(b.seat, 'th', { numeric: true }));
+  const head = ['เลขที่นั่งสอบ', 'ถูก (ข้อ)', 'จำนวนข้อ', `คะแนน (เต็ม ${fmt(full())})`];
+  return [head, ...sorted.map(r => [r.seat, r.correct, r.n, fmt(r.score)])].map(r => r.join(sep)).join('\n');
+}
+$('copyBtn').onclick = async () => {
+  if (!results.length) return;
+  const txt = table('\t');
+  try { await navigator.clipboard.writeText(txt); }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+  $('copyMsg').innerHTML = '<div class="status ok">คัดลอกแล้ว เปิด Excel/Google Sheets แล้วกดวาง (Ctrl+V)</div>';
+};
+$('csvBtn').onclick = () => {
+  if (!results.length) return;
+  const blob = new Blob(['﻿' + table(',')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `คะแนน_${($('subject').value || 'ข้อสอบ').replace(/[^\p{L}\p{N} _-]/gu, '')}.csv`; a.click();
+};
+$('clearList').onclick = () => { if (results.length && confirm('ล้างรายการคะแนนทั้งหมด?')) { results = []; renderList(); } };
+window.addEventListener('beforeunload', e => { if (results.length) { e.preventDefault(); e.returnValue = ''; } });
+
+renderKey();
+})();
+</script>
+</body>
+</html>
