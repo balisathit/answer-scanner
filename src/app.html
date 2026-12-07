@@ -54,6 +54,7 @@ textarea{min-height:80px;resize:vertical;font-family:ui-monospace,monospace;lett
 .hero .in{padding:16px 18px 14px}.hero .lbl{color:var(--p);font-weight:700;font-size:14px}
 .big{font-size:clamp(42px,12vw,58px);letter-spacing:-1px;margin:4px 0 2px;color:var(--ink)}.big small{font-family:Plex,sans-serif}.big small{font-size:.38em;color:var(--mute);letter-spacing:0;font-weight:600}
 .hero .foot{border-top:var(--bw) solid var(--ink);background:var(--pt);padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.foot.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.foot .btn{white-space:normal;padding:8px 10px}
 .hero .foot.green{background:var(--greent);color:#1d6b40}.hero .foot.yellow{background:var(--yel);color:#6b4800}
 /* answer key */
 .keygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 16px;margin-top:12px}
@@ -332,7 +333,7 @@ function viewList() {
   $('#main').innerHTML = `
   <div class="hero">${MASCOT}<div class="in"><div class="lbl">ขั้นที่ 3 · รายการคะแนน${S.subject ? ' · ' + esc(S.subject) : ''}</div>
     <div class="big">${n}<small> คน${n ? ' · เฉลี่ย ' + fmt(avg) : ''}</small></div></div>
-    <div class="foot" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><button class="btn pri" id="lImg" ${n ? '' : 'disabled'}>🖼️ บันทึกเป็นรูป</button><button class="btn acc" id="lShare" ${n ? '' : 'disabled'}>📤 แชร์</button><button class="btn" id="lCopy" ${n ? '' : 'disabled'}>📋 คัดลอก</button></div></div>
+    <div class="foot two"><button class="btn pri" id="lImg" ${n ? '' : 'disabled'}>🖼️ รูปคะแนน</button><button class="btn" id="lCopy" ${n ? '' : 'disabled'}>📋 คัดลอก</button></div></div>
   <div class="card">${n ? `<table><thead><tr><th>เลขที่นั่งสอบ</th><th class="num">ถูก</th><th class="num">คะแนน</th><th></th></tr></thead><tbody>
     ${L.map(r => `<tr><td>${esc(r.seat)}</td><td class="num">${r.correct}/${r.n}</td><td class="num"><b>${fmt(r.score)}</b></td><td class="num"><button class="btn sm" data-del="${esc(r.seat)}">ลบ</button></td></tr>`).join('')}
     </tbody></table>` : '<div class="empty">ยังไม่มีรายการ ไปหน้าสแกนเพื่อเริ่มตรวจ</div>'}</div>
@@ -340,21 +341,11 @@ function viewList() {
   ${n ? '<button class="btn wide" id="lClr">ล้างรายการทั้งหมด</button>' : ''}`;
   if (!n) return;
   $('#lCopy').onclick = async () => {
-    const t = [['เลขที่นั่งสอบ', 'ถูก (ข้อ)', 'จำนวนข้อ', `คะแนน (เต็ม ${fmt(S.full)})`], ...L.map(r => [r.seat, r.correct, r.n, fmt(r.score)])].map(r => r.join('\t')).join('\n');
+    const t = `คะแนน${S.subject ? 'วิชา' + S.subject : 'สอบ'} เต็ม ${num(S.full)} คะแนน\n\n` + L.map(r => `${r.seat}. ${fmt(r.score)} คะแนน`).join('\n');
     try { await navigator.clipboard.writeText(t); } catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); }
-    toast('คัดลอกแล้ว นำไปวางใน Excel/Sheets/LINE ได้');
+    toast('คัดลอกแล้ว นำไปวางใน LINE ได้เลย');
   };
-  const fname = () => `คะแนน_${(S.subject || 'ข้อสอบ').replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'ข้อสอบ'}.png`;
-  $('#lImg').onclick = async () => {
-    const blob = await scoreImage(L, avg);
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname(); a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('บันทึกรูปแล้ว');
-  };
-  $('#lShare').onclick = async () => {
-    const blob = await scoreImage(L, avg), file = new File([blob], fname(), { type: 'image/png' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'ผลคะแนน' }); } catch (e) {} }
-    else { $('#lImg').click(); toast('เครื่องนี้แชร์ตรงไม่ได้ จึงบันทึกรูปให้แทน'); }
-  };
+  $('#lImg').onclick = () => imageSheet(L, avg);
   $('#lClr').onclick = () => { if (confirm('ล้างรายการคะแนนทั้งหมด?')) { S.list = []; viewList(); chips(); } };
   $('#main').querySelector('table').onclick = e => {
     const b = e.target.closest('[data-del]'); if (!b) return;
@@ -362,47 +353,71 @@ function viewList() {
   };
 }
 
-// สร้างรูปตารางคะแนน (PNG) สำหรับบันทึก/แชร์บนมือถือ
+// ---------- รูปคะแนน (แนวตั้ง) : ดูตัวอย่าง / บันทึกลงเครื่อง / แชร์ ----------
+const num = v => Number.isInteger(v) ? String(v) : fmt(v);
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const fname = () => `คะแนน_${(S.subject || 'ข้อสอบ').replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'ข้อสอบ'}.png`;
+async function imageSheet(L, avg) {
+  const blob = await scoreImage(L, avg), url = URL.createObjectURL(blob), file = new File([blob], fname(), { type: 'image/png' });
+  const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+  modal(`<div class="bar"><h2 style="margin:0">รูปคะแนน</h2><button class="btn sm" data-close>ปิด</button></div>
+    <img src="${url}" alt="รูปคะแนน" style="display:block;max-width:100%;max-height:58vh;margin:12px auto;border:2px solid var(--ink);border-radius:14px">
+    <div class="foot two" style="padding:0"><button class="btn pri" id="iSave">⬇️ บันทึกลงเครื่อง</button><button class="btn acc" id="iShare">📤 แชร์</button></div>
+    <p class="muted small" style="margin:10px 0 0">${isIOS ? 'iPhone: กด "บันทึกลงเครื่อง" แล้วเลือก <b>บันทึกภาพ</b> รูปจะเข้าแอปรูปภาพ · หรือกดค้างที่รูป → <b>บันทึกลงในรูปภาพ</b>' : 'Android: รูปจะอยู่ในแกลเลอรี (โฟลเดอร์ Download) · หรือกดค้างที่รูป → <b>ดาวน์โหลดรูปภาพ</b>'}</p>`);
+  const download = () => { const a = document.createElement('a'); a.href = url; a.download = fname(); document.body.append(a); a.click(); a.remove(); toast('บันทึกรูปแล้ว ดูได้ในแกลเลอรี'); };
+  const share = async () => { try { await navigator.share({ files: [file], title: 'ผลคะแนน' }); } catch (e) {} };
+  $('#iSave').onclick = () => (isIOS && canShare) ? share() : download();
+  $('#iShare').onclick = () => canShare ? share() : (download(), toast('เครื่องนี้แชร์ตรงไม่ได้ บันทึกรูปให้แล้ว ส่งจากแกลเลอรีได้'));
+}
+
 let logoImg = null;
 async function scoreImage(L, avg) {
   busy('กำลังสร้างรูป…');
   try {
     if (!logoImg) logoImg = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = 'logo.png'; });
     try { await Promise.all(['500 20px Mitr', '400 20px Plex', '600 20px Plex'].map(f => document.fonts.load(f, 'กขค123'))); } catch (e) {}
-    const W = 1080, P = 48, RH = 58, top = 300, cols = [P, P + 120, W - P - 300, W - P];
-    const H = top + 70 + L.length * RH + 120;
+    const W = 1080, P = 56, INK = '#2a1f25', PINK = '#b01e63', n = L.length;
+    const two = n > 16, per = two ? Math.ceil(n / 2) : n, RH = 66, tableTop = 760;
+    const H = Math.max(1350, tableTop + 84 + per * RH + 190);
     const c = document.createElement('canvas'); c.width = W; c.height = H;
-    const x = c.getContext('2d'), F = (w, s, f) => `${w} ${s}px ${f},sans-serif`;
+    const x = c.getContext('2d'), F = (w, s, f) => (x.font = `${w} ${s}px ${f},sans-serif`);
+    // วาดข้อความโดยคำนวณตำแหน่งเอง (กันปัญหาการจัดชิดบนบางเครื่อง)
+    const T = (s, px, py, al = 'l', max) => { s = String(s); let w = x.measureText(s).width; if (max && w > max) { while (s.length > 1 && x.measureText(s + '…').width > max) s = s.slice(0, -1); s += '…'; w = x.measureText(s).width; } x.fillText(s, al === 'r' ? px - w : al === 'c' ? px - w / 2 : px, py); };
+    const card = (cx, cy, cw, ch, fill = '#fff') => { x.fillStyle = INK; rr(cx, cy + 6, cw, ch, 26); x.fill(); x.fillStyle = fill; rr(cx, cy, cw, ch, 26); x.fill(); x.lineWidth = 3; x.strokeStyle = INK; x.stroke(); };
+    const rr = (px, py, w, h, r) => { x.beginPath(); x.moveTo(px + r, py); x.arcTo(px + w, py, px + w, py + h, r); x.arcTo(px + w, py + h, px, py + h, r); x.arcTo(px, py + h, px, py, r); x.arcTo(px, py, px + w, py, r); x.closePath(); };
     x.fillStyle = '#faf6f8'; x.fillRect(0, 0, W, H);
-    const gr = x.createLinearGradient(0, 0, W, 220); gr.addColorStop(0, '#b01e63'); gr.addColorStop(1, '#8e1650');
-    x.fillStyle = gr; x.fillRect(0, 0, W, 210);
-    if (logoImg) { x.fillStyle = '#fff'; x.beginPath(); x.arc(P + 60, 105, 64, 0, 7); x.fill(); x.drawImage(logoImg, P, 45, 120, 120); }
-    x.fillStyle = '#fff'; x.font = F(500, 44, 'Mitr'); x.fillText('ผลคะแนน' + (S.subject ? ' · ' + S.subject : ''), P + 145, 98, W - P * 2 - 145);
-    x.font = F(400, 26, 'Plex'); x.fillText('โรงเรียนบาลีสาธิตศึกษา มจร วข.เชียงใหม่', P + 145, 142);
-    x.fillText(new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' }), P + 145, 178);
-    x.fillStyle = '#2a1f25'; x.font = F(600, 28, 'Plex');
-    x.fillText(`${S.nQ} ข้อ · คะแนนเต็ม ${fmt(S.full)} · ${L.length} คน · เฉลี่ย ${fmt(avg)}`, P, 262);
-    // table
-    let y = top; x.fillStyle = '#fbe7ef'; x.fillRect(P - 12, y, W - P * 2 + 24, 60);
-    x.fillStyle = '#6f6268'; x.font = F(600, 24, 'Plex');
-    x.textAlign = 'left'; x.fillText('ลำดับ', cols[0], y + 40); x.fillText('เลขที่นั่งสอบ', cols[1], y + 40);
-    x.textAlign = 'right'; x.fillText('ถูก (ข้อ)', cols[2], y + 40); x.fillText('คะแนน', cols[3], y + 40);
-    y += 60;
-    L.forEach((r, i) => {
-      if (i % 2) { x.fillStyle = '#fff'; x.fillRect(P - 12, y, W - P * 2 + 24, RH); }
-      x.fillStyle = '#2a1f25'; x.font = F(400, 28, 'Plex');
-      x.textAlign = 'left'; x.fillText(String(i + 1), cols[0], y + 39); x.fillText(r.seat, cols[1], y + 39, cols[2] - cols[1] - 160);
-      x.textAlign = 'right'; x.fillText(`${r.correct}/${r.n}`, cols[2], y + 39);
-      x.font = F(500, 30, 'Mitr'); x.fillStyle = '#b01e63'; x.fillText(fmt(r.score), cols[3], y + 40);
-      x.strokeStyle = '#eadde3'; x.beginPath(); x.moveTo(P - 12, y + RH); x.lineTo(W - P + 12, y + RH); x.stroke();
-      y += RH;
-    });
-    x.textAlign = 'center'; x.fillStyle = '#6f6268'; x.font = F(400, 22, 'Plex');
-    x.fillText('ระบบสแกนข้อสอบ · พัฒนาระบบโดย กลุ่มงานบริหารวิชาการ', W / 2, H - 50);
+    const gr = x.createLinearGradient(0, 0, W, 420); gr.addColorStop(0, PINK); gr.addColorStop(1, '#8e1650');
+    x.fillStyle = gr; x.fillRect(0, 0, W, 420);
+    if (logoImg) { x.fillStyle = '#fff'; x.beginPath(); x.arc(W / 2, 140, 92, 0, 7); x.fill(); x.lineWidth = 6; x.strokeStyle = '#e3a72f'; x.stroke(); x.drawImage(logoImg, W / 2 - 84, 56, 168, 168); }
+    x.fillStyle = '#fff'; F(500, 58, 'Mitr'); T('ผลคะแนน' + (S.subject ? ' ' + S.subject : ''), W / 2, 310, 'c', W - P * 2);
+    F(400, 30, 'Plex'); T('โรงเรียนบาลีสาธิตศึกษา มจร วข.เชียงใหม่', W / 2, 360, 'c');
+    T(new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' }), W / 2, 400, 'c');
+    // สรุป
+    const sc = L.map(r => r.score), stats = [['จำนวน', n + ' คน'], ['เฉลี่ย', fmt(avg)], ['สูงสุด', fmt(Math.max(...sc))], ['ต่ำสุด', fmt(Math.min(...sc))]];
+    card(P, 470, W - P * 2, 230);
+    x.fillStyle = '#6f6268'; F(600, 28, 'Plex'); T(`${S.nQ} ข้อ · คะแนนเต็ม ${num(S.full)}`, W / 2, 520, 'c');
+    const cw = (W - P * 2) / 4;
+    stats.forEach(([k, v], i) => { const cx = P + cw * i + cw / 2; x.fillStyle = '#6f6268'; F(400, 26, 'Plex'); T(k, cx, 580, 'c'); x.fillStyle = i ? PINK : INK; F(500, 44, 'Mitr'); T(v, cx, 646, 'c'); });
+    // ตาราง
+    const tw = W - P * 2; card(P, tableTop, tw, 84 + per * RH + 20);
+    const colW = two ? tw / 2 : tw;
+    for (let k = 0; k < (two ? 2 : 1); k++) {
+      const x0 = P + colW * k + 28, x1 = P + colW * (k + 1) - 28;
+      x.fillStyle = '#fbe7ef'; x.fillRect(P + colW * k + 3, tableTop + 3, colW - 6, 74);
+      x.fillStyle = '#6f6268'; F(600, 26, 'Plex'); T('เลขที่นั่งสอบ', x0, tableTop + 50); if (!two) T('ถูก (ข้อ)', x1 - 230, tableTop + 50, 'r'); T('คะแนน', x1, tableTop + 50, 'r');
+      L.slice(k * per, (k + 1) * per).forEach((r, i) => {
+        const y = tableTop + 84 + i * RH;
+        if (i % 2) { x.fillStyle = '#fdf6f9'; x.fillRect(P + colW * k + 3, y, colW - 6, RH); }
+        x.fillStyle = INK; F(400, 32, 'Plex'); T(r.seat, x0, y + 45, 'l', two ? colW - 230 : 420);
+        if (!two) { x.fillStyle = '#6f6268'; T(`${r.correct}/${r.n}`, x1 - 230, y + 45, 'r'); }
+        x.fillStyle = PINK; F(500, 36, 'Mitr'); T(fmt(r.score), x1, y + 46, 'r');
+      });
+      if (two && k === 0) { x.fillStyle = '#eadde3'; x.fillRect(P + colW - 1, tableTop + 6, 2, 84 + per * RH + 8); }
+    }
+    x.fillStyle = '#6f6268'; F(400, 26, 'Plex'); T('ระบบสแกนข้อสอบ · พัฒนาระบบโดย กลุ่มงานบริหารวิชาการ', W / 2, H - 60, 'c');
     return await new Promise(ok => c.toBlob(ok, 'image/png'));
   } finally { busy(); }
 }
-window.addEventListener('beforeunload', e => { if (S.list.length) { e.preventDefault(); e.returnValue = ''; } });
 
 // =============== รับภาพ ===============
 let target = 'sheet';
